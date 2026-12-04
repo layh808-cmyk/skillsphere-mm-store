@@ -1,0 +1,3158 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS HUB — Digital & Boosting Panel</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 24, 39, 0.9);
+      --glass-border: rgba(148, 163, 184, 0.16);
+      --neon-cyan: #06b6d4;
+      --neon-violet: #8b5cf6;
+      --neon-pink: #ec4899;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 15%, rgba(139, 92, 246, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.10), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(10, 15, 28, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet));
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      object-fit: cover;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      background: linear-gradient(90deg, #ffffff, #67e8f9, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+
+    .badge-founder {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.25));
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.5);
+    }
+
+    .badge-admin {
+      background: rgba(6, 182, 212, 0.2);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+    }
+
+    .badge-user {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 16px 70px;
+    }
+
+    .hero-strip {
+      background: linear-gradient(125deg, rgba(6, 182, 212, 0.14), rgba(139, 92, 246, 0.16), rgba(236, 72, 153, 0.10));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .upline-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      background: rgba(7, 11, 20, 0.8);
+      flex-shrink: 0;
+    }
+
+    .hero-strip h2 { font-size: 1.15rem; font-weight: 700; }
+    .hero-strip p { font-size: 0.86rem; color: var(--muted); }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .auth-wrapper {
+      max-width: 440px;
+      margin: 34px auto;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-wrapper::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet), var(--neon-pink));
+    }
+
+    .auth-header { text-align: center; margin-bottom: 20px; }
+    .auth-header h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .auth-header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 20px;
+      background: rgba(7, 11, 20, 0.75);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+    }
+
+    .auth-tab {
+      padding: 9px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      border: none;
+      background: transparent;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet));
+      color: #fff;
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(7, 11, 20, 0.8);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet));
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-success { background: linear-gradient(135deg, #059669, var(--success)); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #e11d48, var(--danger)); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #d97706, var(--warning)); color: #090d16; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+    .btn-outline { background: rgba(30, 41, 59, 0.65); border: 1px solid var(--glass-border); color: var(--text); }
+
+    .forgot-trigger {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .forgot-link {
+      background: none;
+      border: none;
+      color: #67e8f9;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 3px 6px;
+      text-decoration: underline;
+    }
+
+    .forgot-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 11, 20, 0.9);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border);
+      scrollbar-width: none;
+    }
+
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      background: var(--surface);
+      color: var(--muted);
+      white-space: nowrap;
+      border: 1px solid var(--glass-border);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .stat-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value { font-size: 1.45rem; font-weight: 800; margin-top: 6px; }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .product-preview-card {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .product-preview-img {
+      width: 104px;
+      height: 104px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .product-preview-meta h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .product-price-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .receipt-card {
+      background: rgba(7, 11, 20, 0.92);
+      border: 1px dashed rgba(6, 182, 212, 0.55);
+      border-left: 4px solid var(--success);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-top: 18px;
+    }
+
+    .receipt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      font-size: 0.88rem;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.1);
+    }
+
+    .receipt-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .receipt-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .subpkg-box {
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .subpkg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+    }
+
+    .subpkg-row:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .sub-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .desc-box {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-left: 4px solid var(--neon-violet);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      white-space: pre-line;
+    }
+
+    .tg-tag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0284c7, var(--neon-cyan));
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.86rem;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.28);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      vertical-align: top;
+    }
+
+    th {
+      color: #cbd5e1;
+      font-weight: 700;
+      background: rgba(7, 11, 20, 0.75);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    .thumb-sm {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--glass-border);
+    }
+
+    .status {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .st-pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .st-progress { background: rgba(6, 182, 212, 0.18); color: #67e8f9; }
+    .st-completed, .st-active { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .st-canceled, .st-inactive, .st-expired { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+
+    code {
+      background: rgba(7, 11, 20, 0.9);
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #67e8f9;
+    }
+
+    .hidden { display: none !important; }
+
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--neon-cyan);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.25s ease;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP-LEFT HEADER LOGO & NAME -->
+  <header>
+    <div class="brand">
+      <img id="headerBrandImg" src="" alt="Header Logo" class="brand-logo hidden" />
+      <div id="headerBrandFallback" class="brand-logo">⚡</div>
+      <div class="brand-text" id="headerBrandTitle">NEXUS HUB</div>
+    </div>
+    <div id="headerUserArea" class="user-meta hidden">
+      <span id="headerUsername" style="font-weight:700;"></span>
+      <span id="headerRoleBadge" class="badge"></span>
+      <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="auth-wrapper">
+      <div class="auth-header">
+        <h1>NEXUS HUB</h1>
+        <p>Gaming Top-up • Premium App • Boosting Service</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+        <button id="tabRegister" class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Account Type (Role)</label>
+          <select id="loginRole">
+            <option value="user">User / Customer</option>
+            <option value="admin">Admin</option>
+            <option value="founder">Founder</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUsername" required placeholder="Username" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required placeholder="Password" />
+        </div>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Username (တစ်ခြားသူနဲ့ တူမရပါ)</label>
+          <input type="text" id="regUsername" required placeholder="Username အသစ် (Unique)" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" required placeholder="Password သတ်မှတ်ပါ" />
+        </div>
+        <div class="form-group">
+          <label>Admin Username (Optional)</label>
+          <input type="text" id="regAdminRef" placeholder="Admin Username ရှိလျှင်ရိုက်ထည့်ပါ (မထည့်လည်းရ)" />
+        </div>
+        <button type="submit" class="btn-primary">Create Account</button>
+      </form>
+
+      <div class="forgot-trigger">
+        <button type="button" class="forgot-link" onclick="toggleChangePasswordBox()">
+          🔄 Password ပြန်ပြင်ရန် (လက်ရှိ Password ဖြင့်)
+        </button>
+        <button type="button" class="forgot-link" onclick="toggleForgotPasswordBox()">
+          🔑 Password မေ့သွားလား? Admin / Founder ဆက်သွယ်ရန်
+        </button>
+      </div>
+
+      <!-- Change Password Box inside Login -->
+      <div id="changePasswordBox" class="forgot-box hidden">
+        <div style="font-size:0.88rem; font-weight:700; margin-bottom:10px; color:#67e8f9;">
+          Password အသစ် ပြောင်းလဲရန်
+        </div>
+        <form onsubmit="handleSelfPasswordChange(event)">
+          <div class="form-group">
+            <label>Account Type (Role)</label>
+            <select id="chgPassRole">
+              <option value="user">User / Customer</option>
+              <option value="admin">Admin</option>
+              <option value="founder">Founder</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="chgPassUsername" required placeholder="Username ထည့်ပါ" />
+          </div>
+          <div class="form-group">
+            <label>လက်ရှိ Password (Current Password)</label>
+            <input type="password" id="chgPassCurrent" required placeholder="လက်ရှိ Password ထည့်ပါ" />
+          </div>
+          <div class="form-group">
+            <label>Password အသစ် (New Password)</label>
+            <input type="password" id="chgPassNew" required placeholder="Password အသစ် ထည့်ပါ" />
+          </div>
+          <button type="submit" class="btn-warning" style="width:100%;">Update Password</button>
+        </form>
+      </div>
+
+      <!-- Forgot Password Contact Box -->
+      <div id="forgotPasswordBox" class="forgot-box hidden">
+        <div style="font-size:0.88rem; font-weight:700; margin-bottom:8px; color:#67e8f9;">
+          Password ပြန်ရယူရန် Admin / Founder ကို ဆက်သွယ်ပါ
+        </div>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+          သင့် Username (သို့မဟုတ် Admin Username) ကို ရိုက်ထည့်ပြီး သက်ဆိုင်ရာ Admin / Founder ထံ ဆက်သွယ်နိုင်ပါသည်။
+        </p>
+        <div class="form-group" style="margin-bottom:10px;">
+          <input type="text" id="forgotUsernameInput" placeholder="သင့် Username ထည့်ပါ" oninput="updateForgotContactLink()" />
+        </div>
+        <div id="forgotContactResult" style="font-size:0.83rem; color:#e2e8f0; margin-bottom:10px;"></div>
+        <a id="forgotTgLink" href="https://t.me/draxfury" target="_blank" rel="noopener noreferrer" class="tg-tag-btn" style="margin-top:0;">
+          ✈️ Telegram ဆက်သွယ်ရန် (@draxfury)
+        </a>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. USER DASHBOARD                          -->
+    <!-- ========================================== -->
+    <div id="userSection" class="hidden">
+      <div class="hero-strip">
+        <div class="hero-left">
+          <img id="userUplineLogo" src="" alt="Upline Logo" class="upline-logo" onerror="this.src=FALLBACK_IMG" />
+          <div>
+            <h2>User Dashboard</h2>
+            <p id="userUplineInfo">Assigned Catalog: Founder</p>
+          </div>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot"></span> Live Sync
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">Balance</div>
+          <div class="stat-value" style="color:var(--success);"><span id="userBalanceDisplay">0</span> MMK</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title" id="userDownlineLabel">Upline Users</div>
+          <div class="stat-value" style="color:#c4b5fd;" id="userDownlineCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Total Orders</div>
+          <div class="stat-value" style="color:#67e8f9;" id="userTotalOrders">0</div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="nav-btn active" onclick="switchUserTab('newOrder', this)">🚀 New Order</button>
+        <button class="nav-btn" onclick="switchUserTab('addFunds', this)">💳 Add Funds</button>
+        <button class="nav-btn" onclick="switchUserTab('orderHistory', this)">📦 Order History</button>
+        <button class="nav-btn" onclick="switchUserTab('applyAdmin', this)">🛡️ Admin လျှောက်ရန်</button>
+      </div>
+
+      <!-- User Tab: New Order -->
+      <div id="userTab-newOrder" class="card">
+        <div class="card-title">New Order</div>
+        <form onsubmit="submitOrder(event)">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="orderCategory" onchange="populateUserPackages()">
+              <option value="Gaming Top-up">Gaming Top-up</option>
+              <option value="Premium App">Premium App</option>
+              <option value="Boosting Service">Boosting Service</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Package</label>
+            <select id="orderPackage" onchange="populateUserSubPackages()"></select>
+          </div>
+
+          <div class="form-group">
+            <label>Package ရွေးချယ်စရာ (Sub-Package)</label>
+            <select id="orderSubPackage" onchange="renderSelectedPackagePreview()"></select>
+          </div>
+
+          <div id="selectedPackagePreview" class="product-preview-card"></div>
+
+          <div class="form-group">
+            <label id="dynamicTargetLabel">Game ID / Account / Link</label>
+            <input type="text" id="orderTargetDetail" required placeholder="သက်ဆိုင်ရာ Game ID, Account သို့မဟုတ် Link ထည့်ပါ" />
+          </div>
+
+          <button type="submit" class="btn-primary">Place Order Now</button>
+        </form>
+
+        <div id="orderReceiptBox" class="receipt-card hidden"></div>
+      </div>
+
+      <!-- User Tab: Add Funds -->
+      <div id="userTab-addFunds" class="card hidden">
+        <div class="card-title">Add Funds to Balance</div>
+        <div class="desc-box">
+          <div id="userAddFundsText"></div>
+          <a id="userAddFundsTgTag" href="https://t.me/draxfury" target="_blank" rel="noopener noreferrer" class="tg-tag-btn">
+            ✈️ Telegram: @draxfury
+          </a>
+        </div>
+      </div>
+
+      <!-- User Tab: Order History -->
+      <div id="userTab-orderHistory" class="card hidden">
+        <div class="card-title">Order History</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Category</th>
+                <th>Package & Sub-Package</th>
+                <th>Details</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="userOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- User Tab: Apply for Admin -->
+      <div id="userTab-applyAdmin" class="card hidden">
+        <div class="card-title">Admin လျှောက်ရန်</div>
+        <div class="desc-box">
+          <div id="userApplyAdminText"></div>
+          <a id="userApplyAdminTgTag" href="https://t.me/draxfury" target="_blank" rel="noopener noreferrer" class="tg-tag-btn">
+            ✈️ Telegram: @draxfury
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. ADMIN DASHBOARD                         -->
+    <!-- ========================================== -->
+    <div id="adminSection" class="hidden">
+      <div class="hero-strip">
+        <div class="hero-left">
+          <img id="adminPanelLogo" src="" alt="Admin Logo" class="upline-logo" onerror="this.src=FALLBACK_IMG" />
+          <div>
+            <h2 id="adminPanelTitle">Admin Panel</h2>
+            <p id="adminExpirySubtitle">Manage packages, sub-packages, orders, user balances, Telegram bot, and Telegram contact.</p>
+          </div>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot"></span> Admin Live Sync
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">My Packages</div>
+          <div class="stat-value" style="color:#c4b5fd;" id="adminProductCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">My Users</div>
+          <div class="stat-value" style="color:#67e8f9;" id="adminUserCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Orders</div>
+          <div class="stat-value" style="color:#fcd34d;" id="adminOrderCount">0</div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="nav-btn active" onclick="switchAdminTab('products', this)">🛍️ Packages & Sub-Packages</button>
+        <button class="nav-btn" onclick="switchAdminTab('orders', this)">📦 Orders</button>
+        <button class="nav-btn" onclick="switchAdminTab('users', this)">💰 User ငွေ / Password</button>
+        <button class="nav-btn" onclick="switchAdminTab('telegramBot', this)">🤖 Telegram Bot & Test</button>
+        <button class="nav-btn" onclick="switchAdminTab('addFundsInfo', this)">💳 Add Funds & Telegram</button>
+      </div>
+
+      <div id="adminTab-products" class="card">
+        <div class="card-title">Package အသစ်ထည့်ရန် (Admin Catalog)</div>
+        <form onsubmit="adminAddProduct(event)" style="margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--glass-border);">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+            <div class="form-group">
+              <label>Category</label>
+              <select id="admProdCat">
+                <option value="Gaming Top-up">Gaming Top-up</option>
+                <option value="Premium App">Premium App</option>
+                <option value="Boosting Service">Boosting Service</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Package Name</label>
+              <input type="text" id="admProdName" required placeholder="ဥပမာ - Mobile Legends" />
+            </div>
+            <div class="form-group">
+              <label>Package Image URL</label>
+              <input type="text" id="admProdImgUrl" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label>Package Image File</label>
+              <input type="file" id="admProdImgFile" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label>Initial Sub-Package Name</label>
+              <input type="text" id="admSubName" required placeholder="ဥပမာ - 86 Diamonds" />
+            </div>
+            <div class="form-group">
+              <label>Initial Sub-Package Price (MMK)</label>
+              <input type="number" id="admSubPrice" required placeholder="5850" />
+            </div>
+            <div class="form-group">
+              <label>Initial Sub-Package Image URL</label>
+              <input type="text" id="admSubImgUrl" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label>Initial Sub-Package Image File</label>
+              <input type="file" id="admSubImgFile" accept="image/*" />
+            </div>
+              <div class="form-group">
+                <label>Duration / ကြာချိန်</label>
+                <input type="text" id="admSubDuration" placeholder="ဥပမာ - 30 Days / 1 Month / Instant" />
+              </div>
+              <div class="form-group">
+                <label>Description / ဖော်ပြချက်</label>
+                <input type="text" id="admSubDesc" placeholder="ဥပမာ - Full access, fast delivery" />
+              </div>
+            <div class="form-group">
+              <label>Target Label</label>
+              <input type="text" id="admProdHint" value="Game ID & Server ID" />
+            </div>
+            <div class="form-group">
+              <label>Target Placeholder</label>
+              <input type="text" id="admProdPlaceholder" value="ဥပမာ - 12345678 (1234)" />
+            </div>
+          </div>
+          <button type="submit" class="btn-success">+ Add Package</button>
+        </form>
+
+        <div class="card-title">Admin Packages & Sub-Packages စာရင်း (ပြင်ဆင်ရန်)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pkg Image</th>
+                <th>Category / Package & Target</th>
+                <th>Sub-Packages (ပုံ & ဈေးပြင်ရန်)</th>
+                <th>Add New Sub-Package (ပုံ ပါဝင်)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTab-orders" class="card hidden">
+        <div class="card-title">Orders</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Category</th>
+                <th>Package & Sub-Package</th>
+                <th>Details</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTab-users" class="card hidden">
+        <div class="card-title">မိမိ Admin လက်အောက် User များ — ငွေထည့် / ငွေထုတ် & Password ပြင်ဆင်ရန်</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username & Current Pass</th>
+                <th>Balance</th>
+                <th>ငွေထည့် / ငွေထုတ် (MMK)</th>
+                <th>Password ပြင်ရန်</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Telegram Bot & Test -->
+      <div id="adminTab-telegramBot" class="card hidden">
+        <div class="card-title">Admin Telegram Order Bot & Test Send</div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          သင့် User များ Order တင်သည့်အခါ Order အချက်အလက်များကို သတ်မှတ်ထားသော Telegram Group သို့ ပို့ပေးပါမည်။
+        </p>
+        <form onsubmit="adminSaveTelegramBot(event)">
+          <div class="form-group">
+            <label>Bot Token</label>
+            <input type="text" id="admBotTokenInput" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz" />
+          </div>
+          <div class="form-group">
+            <label>Telegram Group Chat ID</label>
+            <input type="text" id="admBotChatIdInput" placeholder="-1001234567890" />
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn-success">Save Bot Settings</button>
+            <button type="button" class="btn-outline" onclick="adminTestTelegramBot()">🧪 စမ်းပို့ကြည့်ရန် (Test Send)</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="adminTab-addFundsInfo" class="card hidden">
+        <div class="card-title">Admin Add Funds စာသား & Telegram Username / Link ပြင်ဆင်ရန်</div>
+        <form onsubmit="adminSaveAddFundsInfo(event)">
+          <div class="form-group">
+            <label>Add Funds စာသား (သင့် User များထံ ပြသမည့် စာသား)</label>
+            <textarea id="admAddFundsTextInput" rows="4" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Telegram Username သို့မဟုတ် Link (ဥပမာ - @draxfury သို့မဟုတ် https://t.me/draxfury)</label>
+            <input type="text" id="admAddFundsTgInput" required placeholder="@draxfury or https://t.me/draxfury" />
+          </div>
+          <button type="submit" class="btn-success">Save Admin Add Funds Info</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. FOUNDER DASHBOARD                       -->
+    <!-- ========================================== -->
+    <div id="founderSection" class="hidden">
+      <div class="hero-strip">
+        <div class="hero-left">
+          <img src="" alt="Founder Logo" class="upline-logo" id="founderPanelLogo" onerror="this.src=FALLBACK_IMG" />
+          <div>
+            <h2>Founder Panel</h2>
+            <p>Provision Admin accounts with Expiry Date, edit expiry & profile, set top-left Header Logo/Name, bot, rate & packages.</p>
+          </div>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot"></span> Founder Live Sync
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">Current Rate (1$)</div>
+          <div class="stat-value" style="color:#67e8f9;"><span id="founderRateDisplay">0</span> MMK</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Founder Packages</div>
+          <div class="stat-value" style="color:#c4b5fd;" id="founderProdCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Admins</div>
+          <div class="stat-value" style="color:#f472b6;" id="founderAdmCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Orders</div>
+          <div class="stat-value" style="color:#fcd34d;" id="founderOrdCount">0</div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="nav-btn active" onclick="switchFounderTab('admins', this)">👑 Admin Accounts & သက်တမ်း</button>
+        <button class="nav-btn" onclick="switchFounderTab('catalogRate', this)">💵 1$ Rate & Packages</button>
+        <button class="nav-btn" onclick="switchFounderTab('users', this)">💰 User ငွေ / Password</button>
+        <button class="nav-btn" onclick="switchFounderTab('orders', this)">📦 Orders</button>
+        <button class="nav-btn" onclick="switchFounderTab('telegramBot', this)">🤖 Telegram Bot & Test</button>
+        <button class="nav-btn" onclick="switchFounderTab('descriptions', this)">📝 Add Funds & Admin လျှောက်ရန်</button>
+      </div>
+
+      <!-- Founder Tab 1: Admin Accounts + Expiry + Top-Left Header Brand -->
+      <div id="founderTab-admins" class="card">
+        <div class="card-title">Top-Left Header Logo & Name (Founder Brand)</div>
+        <form onsubmit="saveFounderHeaderBrand(event)" style="margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--glass-border);">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+            <div class="form-group">
+              <label>Header Name (ဘယ်ဘက်ထောင့် Brand Name)</label>
+              <input type="text" id="fndHeaderNameInput" required placeholder="ဥပမာ - NEXUS HUB" />
+            </div>
+            <div class="form-group">
+              <label>Header Logo URL (ဘယ်ဘက်ထောင့် Logo ပုံ Link)</label>
+              <input type="text" id="fndHeaderLogoUrl" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label>Header Logo File (ပုံရွေးရန်)</label>
+              <input type="file" id="fndHeaderLogoFile" accept="image/*" />
+            </div>
+          </div>
+          <button type="submit" class="btn-outline" style="max-width:240px;">Save Header Logo & Name</button>
+        </form>
+
+        <div class="card-title">Admin အကောင့်သစ် ဖွင့်ပေးရန် (Name, Logo & ရက်အကန့်အသတ်)</div>
+        <form onsubmit="createAdminAccount(event)" style="margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--glass-border);">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:12px;">
+            <div class="form-group">
+              <label>Admin Name (အမည်)</label>
+              <input type="text" id="newAdminName" required placeholder="ဥပမာ - Ko Mg Mg / Aung Store" />
+            </div>
+            <div class="form-group">
+              <label>Admin Username</label>
+              <input type="text" id="newAdminUser" required placeholder="Username" />
+            </div>
+            <div class="form-group">
+              <label>Admin Password</label>
+              <input type="text" id="newAdminPass" required placeholder="Password" />
+            </div>
+            <div class="form-group">
+              <label>သက်တမ်းကုန်ဆုံးရက် (Expiry Date - Optional)</label>
+              <input type="date" id="newAdminExpiryDate" />
+            </div>
+            <div class="form-group">
+              <label>Admin Logo URL</label>
+              <input type="text" id="newAdminLogoUrl" placeholder="https://... (Logo ပုံ Link)" />
+            </div>
+            <div class="form-group">
+              <label>Admin Logo File (ပုံရွေးရန်)</label>
+              <input type="file" id="newAdminLogoFile" accept="image/*" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="max-width:260px;">+ Create Admin Account</button>
+        </form>
+
+        <div class="card-title">Admin Accounts စာရင်း (သက်တမ်း / Name / Logo ပြင်ဆင်ရန်)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Logo</th>
+                <th>Admin Name & Username</th>
+                <th>Password</th>
+                <th>သက်တမ်း (Expiry Date ပြင်ရန်)</th>
+                <th>Edit Name / Logo URL</th>
+                <th>Status & Actions</th>
+              </tr>
+            </thead>
+            <tbody id="founderAdminsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Founder Tab 2: 1$ Rate & Packages -->
+      <div id="founderTab-catalogRate" class="card hidden">
+        <div class="card-title">1$ = MMK Exchange Rate</div>
+        <form onsubmit="updateUsdRate(event)" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--glass-border);">
+          <div class="form-group" style="margin-bottom:0; min-width:220px;">
+            <label>1$ = MMK Rate</label>
+            <input type="number" id="founderUsdRateInput" step="1" min="1" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width:auto;">Update Rate & Auto-Recalculate</button>
+        </form>
+
+        <div class="card-title">Founder Package အသစ်ထည့်ရန်</div>
+        <form onsubmit="founderAddProduct(event)" style="margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--glass-border);">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:12px;">
+            <div class="form-group">
+              <label>Category</label>
+              <select id="fndProdCat">
+                <option value="Gaming Top-up">Gaming Top-up</option>
+                <option value="Premium App">Premium App</option>
+                <option value="Boosting Service">Boosting Service</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Package Name</label>
+              <input type="text" id="fndProdName" required placeholder="ဥပမာ - CapCut Pro" />
+            </div>
+            <div class="form-group">
+              <label>Package Image URL</label>
+              <input type="text" id="fndProdImgUrl" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label>Package Image File</label>
+              <input type="file" id="fndProdImgFile" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label>Initial Sub-Package Name</label>
+              <input type="text" id="fndSubName" required placeholder="ဥပမာ - 1 Month" />
+            </div>
+            <div class="form-group">
+              <label>Initial Sub-Package USD ($)</label>
+              <input type="number" id="fndSubUsd" step="0.01" min="0.01" required placeholder="2.00" />
+            </div>
+            <div class="form-group">
+              <label>Initial Sub-Package Image URL</label>
+              <input type="text" id="fndSubImgUrl" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label>Initial Sub-Package Image File</label>
+              <input type="file" id="fndSubImgFile" accept="image/*" />
+            </div>
+              <div class="form-group">
+                <label>Duration / ကြာချိန်</label>
+                <input type="text" id="fndSubDuration" placeholder="ဥပမာ - 30 Days / 1 Month / Instant" />
+              </div>
+              <div class="form-group">
+                <label>Description / ဖော်ပြချက်</label>
+                <input type="text" id="fndSubDesc" placeholder="ဥပမာ - Full access, fast delivery" />
+              </div>
+            <div class="form-group">
+              <label>Target Label</label>
+              <input type="text" id="fndProdHint" value="Account Email / Game ID / Link" />
+            </div>
+            <div class="form-group">
+              <label>Target Placeholder</label>
+              <input type="text" id="fndProdPlaceholder" value="ဥပမာ - example@gmail.com သို့မဟုတ် Link" />
+            </div>
+          </div>
+          <button type="submit" class="btn-success">+ Add Founder Package</button>
+        </form>
+
+        <div class="card-title">Founder Packages & Sub-Packages စာရင်း (ပြင်ဆင်ရန်)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pkg Image</th>
+                <th>Category / Package & Target</th>
+                <th>Sub-Packages (ပုံ & USD/MMK ပြင်ရန်)</th>
+                <th>Add New Sub-Package (ပုံ ပါဝင်)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="founderProductsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Founder Tab 3: User Balance & Password -->
+      <div id="founderTab-users" class="card hidden">
+        <div class="card-title">All Users — ငွေထည့် / ငွေထုတ် & Password ပြင်ဆင်ရန်</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username & Current Pass</th>
+                <th>Upline</th>
+                <th>Balance</th>
+                <th>ငွေထည့် / ငွေထုတ် (MMK)</th>
+                <th>Password ပြင်ရန်</th>
+              </tr>
+            </thead>
+            <tbody id="founderUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Founder Tab 4: Orders -->
+      <div id="founderTab-orders" class="card hidden">
+        <div class="card-title">Orders</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Upline</th>
+                <th>Package & Sub-Package</th>
+                <th>Details</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody id="founderOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Founder Tab 5: Telegram Bot & Test -->
+      <div id="founderTab-telegramBot" class="card hidden">
+        <div class="card-title">Founder Telegram Order Bot & Test Send</div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Order ကျလာသည့်အခါ ဤ Bot Token နှင့် Group Chat ID သို့ Order Notification ပို့ပေးပါမည်။
+        </p>
+        <form onsubmit="founderSaveTelegramBot(event)">
+          <div class="form-group">
+            <label>Bot Token</label>
+            <input type="text" id="fndBotTokenInput" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz" />
+          </div>
+          <div class="form-group">
+            <label>Telegram Group Chat ID</label>
+            <input type="text" id="fndBotChatIdInput" placeholder="-1001234567890" />
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn-success">Save Bot Settings</button>
+            <button type="button" class="btn-outline" onclick="founderTestTelegramBot()">🧪 စမ်းပို့ကြည့်ရန် (Test Send)</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Founder Tab 6: Descriptions & Telegram Username / Link -->
+      <div id="founderTab-descriptions" class="card hidden">
+        <div class="card-title">Founder Add Funds & Admin လျှောက်ရန် ပြင်ဆင်ချက်များ</div>
+        <form onsubmit="saveDescriptions(event)">
+          <div class="form-group">
+            <label>Founder Add Funds Description Box Text</label>
+            <textarea id="descAddFundsInput" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Founder Add Funds Telegram Username သို့မဟုတ် Link (ဥပမာ - @draxfury သို့မဟုတ် https://t.me/draxfury)</label>
+            <input type="text" id="tgAddFundsInput" required placeholder="@draxfury or https://t.me/draxfury" />
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--glass-border); margin:18px 0;" />
+
+          <div class="form-group">
+            <label>Admin လျှောက်ရန် Description Box Text (Founder သီးသန့်)</label>
+            <textarea id="descApplyAdminInput" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Admin လျှောက်ရန် Telegram Username သို့မဟုတ် Link (ဥပမာ - @draxfury သို့မဟုတ် https://t.me/draxfury)</label>
+            <input type="text" id="tgApplyAdminInput" required placeholder="@draxfury or https://t.me/draxfury" />
+          </div>
+
+          <button type="submit" class="btn-success">Save Founder Settings</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGbcA8OZA6nilc23PCqajGO5bKnJlB-zA",
+      authDomain: "skillsphere-mm-store.firebaseapp.com",
+      databaseURL: "https://skillsphere-mm-store-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "skillsphere-mm-store",
+      storageBucket: "skillsphere-mm-store.firebasestorage.app",
+      messagingSenderId: "712919816845",
+      appId: "1:712919816845:web:77e68ba9afa1e51c9b20c4",
+      measurementId: "G-CN8928XE31"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const rtdb = firebase.database();
+    const dbRef = rtdb.ref("nexusHubData");
+
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+        <rect width="160" height="160" fill="#0f172a"/>
+        <text x="80" y="86" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="14">NO IMAGE</text>
+      </svg>`
+    );
+
+    const defaultDB = {
+      usdRate: 4500,
+      founderBrand: {
+        name: "NEXUS HUB",
+        logo: ""
+      },
+      founderBot: {
+        token: "",
+        chatId: ""
+      },
+      users: [
+        { username: "hanwinaung935", password: "121997My", role: "founder", displayName: "Han Win Aung", logo: "", balance: 0, active: true, expiryDate: "", uplineType: "founder", uplineAdmin: null, addFundsText: "ငွေဖြည့်သွင်းလိုပါက Founder ထံ Telegram မှတစ်ဆင့် တိုက်ရိုက် ဆက်သွယ်ပို့ပေးပါ။", addFundsTg: "@draxfury", botToken: "", botChatId: "" },
+        { username: "hanwinaung935", password: "121997My", role: "admin", displayName: "Han Win Aung", logo: "", balance: 0, active: true, expiryDate: "", uplineType: "founder", uplineAdmin: null, addFundsText: "ငွေဖြည့်သွင်းလိုပါက Admin ထံ Telegram မှတစ်ဆင့် ဆက်သွယ်ပေးပါ။", addFundsTg: "@draxfury", botToken: "", botChatId: "" },
+        { username: "hanwinaung935", password: "121997My", role: "user", displayName: "hanwinaung935", logo: "", balance: 25000, active: true, uplineType: "founder", uplineAdmin: null }
+      ],
+      founderProducts: [
+        {
+          id: 1001,
+          category: "Gaming Top-up",
+          name: "Mobile Legends (MLBB)",
+          image: FALLBACK_IMG,
+          hint: "Game ID & Server ID",
+          placeholder: "ဥပမာ - 123456789 (2045)",
+          subPackages: [
+            { id: 1, name: "86 Diamonds", priceUsd: 1.30, priceMmk: 5850, image: FALLBACK_IMG },
+            { id: 2, name: "172 Diamonds", priceUsd: 2.60, priceMmk: 11700, image: FALLBACK_IMG },
+            { id: 3, name: "257 Diamonds", priceUsd: 3.90, priceMmk: 17550, image: FALLBACK_IMG }
+          ]
+        },
+        {
+          id: 1002,
+          category: "Premium App",
+          name: "CapCut Pro",
+          image: FALLBACK_IMG,
+          hint: "Account Email / Login Info",
+          placeholder: "ဥပမာ - user@gmail.com",
+          subPackages: [
+            { id: 1, name: "1 Month Plan", priceUsd: 2.00, priceMmk: 9000, image: FALLBACK_IMG },
+            { id: 2, name: "3 Months Plan", priceUsd: 5.50, priceMmk: 24750, image: FALLBACK_IMG }
+          ]
+        },
+        {
+          id: 1003,
+          category: "Boosting Service",
+          name: "TikTok Boost",
+          image: FALLBACK_IMG,
+          hint: "TikTok Profile or Video Link",
+          placeholder: "https://www.tiktok.com/@username/video/...",
+          subPackages: [
+            { id: 1, name: "1,000 Views Pack", priceUsd: 0.50, priceMmk: 2250, image: FALLBACK_IMG },
+            { id: 2, name: "5,000 Views Pack", priceUsd: 2.00, priceMmk: 9000, image: FALLBACK_IMG }
+          ]
+        }
+      ],
+      adminProducts: {
+        "hanwinaung935": [
+          {
+            id: 2001,
+            category: "Gaming Top-up",
+            name: "PUBG Mobile UC",
+            image: FALLBACK_IMG,
+            hint: "PUBG Character ID",
+            placeholder: "ဥပမာ - 5123456789",
+            subPackages: [
+              { id: 1, name: "60 UC", priceMmk: 4200, image: FALLBACK_IMG },
+              { id: 2, name: "325 UC", priceMmk: 21000, image: FALLBACK_IMG }
+            ]
+          },
+          {
+            id: 2002,
+            category: "Premium App",
+            name: "Canva Pro",
+            image: FALLBACK_IMG,
+            hint: "Email Address",
+            placeholder: "ဥပမာ - name@example.com",
+            subPackages: [
+              { id: 1, name: "1 Month Invite", priceMmk: 3500, image: FALLBACK_IMG },
+              { id: 2, name: "1 Year Invite", priceMmk: 18000, image: FALLBACK_IMG }
+            ]
+          },
+          {
+            id: 2003,
+            category: "Boosting Service",
+            name: "Facebook Boost",
+            image: FALLBACK_IMG,
+            hint: "Facebook Page / Post Link",
+            placeholder: "https://www.facebook.com/...",
+            subPackages: [
+              { id: 1, name: "Starter Boost", priceMmk: 7500, image: FALLBACK_IMG },
+              { id: 2, name: "Pro Boost", priceMmk: 15000, image: FALLBACK_IMG }
+            ]
+          }
+        ]
+      },
+      orders: [],
+      descriptions: {
+        addFunds: "ငွေဖြည့်သွင်းလိုပါက ငွေလွှဲပြီးကြောင်း အချက်အလက်ကို Founder ထံ Telegram မှတစ်ဆင့် တိုက်ရိုက် ဆက်သွယ်ပို့ပေးပါ။",
+        addFundsTg: "@draxfury",
+        applyAdmin: "Admin အဖြစ် လျှောက်ထားလိုပါက အောက်ပါ Telegram Username / Link ကို နှိပ်၍ တိုက်ရိုက် ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။",
+        applyAdminTg: "@draxfury"
+      }
+    };
+
+    function normalizeDB(rawObj) {
+      const base = JSON.parse(JSON.stringify(defaultDB));
+      if (!rawObj || typeof rawObj !== "object") return base;
+      return {
+        ...base,
+        ...rawObj,
+        founderBrand: { ...base.founderBrand, ...(rawObj.founderBrand || {}) },
+        founderBot: { ...base.founderBot, ...(rawObj.founderBot || {}) },
+        users: Array.isArray(rawObj.users) ? rawObj.users : base.users,
+        founderProducts: Array.isArray(rawObj.founderProducts) ? rawObj.founderProducts : base.founderProducts,
+        adminProducts: rawObj.adminProducts && typeof rawObj.adminProducts === "object" ? rawObj.adminProducts : base.adminProducts,
+        orders: Array.isArray(rawObj.orders) ? rawObj.orders : [],
+        descriptions: { ...base.descriptions, ...(rawObj.descriptions || {}) }
+      };
+    }
+
+    let liveDB = JSON.parse(JSON.stringify(defaultDB));
+    let dbReady = false;
+    let currentSession = null;
+    let lastReceiptOrder = null;
+
+    function getDB() {
+      return liveDB;
+    }
+
+    function saveDB(db) {
+    const normalized = (typeof normalizeDB === "function") ? normalizeDB(db) : db;
+    liveDB = normalized;
+    window.__suppressNextFirebaseSnap = Date.now() + 1500;
+    try {
+      localStorage.setItem("nexus_hub_db_cache_v1", JSON.stringify(liveDB));
+    } catch (_) {}
+    if (typeof dbRef !== "undefined" && dbRef && typeof dbRef.set === "function") {
+      dbRef.set(liveDB).catch((err) => {
+        if (typeof showToast === "function") showToast("Firebase sync error: " + err.message);
+      });
+    }
+    if (typeof renderApp === "function") {
+      renderApp();
+    }
+  }
+
+    function hasActiveFormInput() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = active.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    }
+
+    let pendingRenderTimer = null;
+    function scheduleRenderApp() {
+      if (hasActiveFormInput()) {
+        clearTimeout(pendingRenderTimer);
+        pendingRenderTimer = setTimeout(() => {
+          if (!hasActiveFormInput()) renderApp();
+        }, 800);
+        return;
+      }
+      renderApp();
+    }
+
+    dbRef.on("value", (snapshot) => {
+    if (window.__suppressNextFirebaseSnap && Date.now() < window.__suppressNextFirebaseSnap) {
+      return;
+    }
+      const val = snapshot.val();
+      if (val === null) {
+        const initial = JSON.parse(JSON.stringify(defaultDB));
+        liveDB = initial;
+        dbReady = true;
+        dbRef.set(initial).catch(() => {});
+      } else {
+        liveDB = normalizeDB(val);
+        dbReady = true;
+        try {
+          localStorage.setItem("nexus_hub_db_cache_v1", JSON.stringify(liveDB));
+        } catch (_) {}
+      }
+      scheduleRenderApp();
+    }, (err) => {
+      try {
+        const cached = localStorage.getItem("nexus_hub_db_cache_v1");
+        if (cached) liveDB = normalizeDB(JSON.parse(cached));
+      } catch (_) {}
+      dbReady = true;
+      showToast("Firebase connection error: " + err.message);
+      renderApp();
+    });
+
+    function parseTelegramContact(raw) {
+      const val = (raw || "@draxfury").trim();
+      if (/^https?:\/\//i.test(val)) {
+        const cleanUrl = val.replace(/\s+/g, "");
+        const slug = cleanUrl.split("/").filter(Boolean).pop() || "Telegram Link";
+        return {
+          raw: cleanUrl,
+          label: slug.startsWith("@") ? slug : slug,
+          url: cleanUrl
+        };
+      }
+      const handle = val.replace(/^@+/, "").trim() || "draxfury";
+      return {
+        raw: `@${handle}`,
+        label: `@${handle}`,
+        url: `https://t.me/${handle}`
+      };
+    }
+
+    function isAdminExpired(adminObj) {
+      if (!adminObj || adminObj.role !== "admin" || !adminObj.expiryDate) return false;
+      const expEnd = new Date(`${adminObj.expiryDate}T23:59:59`);
+      return Date.now() > expEnd.getTime();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function readImageInput(urlInputId, fileInputId, fallbackImg, callback) {
+      const urlVal = document.getElementById(urlInputId)?.value.trim() || "";
+      const fileEl = document.getElementById(fileInputId);
+      if (fileEl && fileEl.files && fileEl.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => callback(reader.result);
+        reader.readAsDataURL(fileEl.files[0]);
+      } else {
+        callback(urlVal || fallbackImg || "");
+      }
+    }
+
+    // ==========================================
+    // TELEGRAM BOT SENDER
+    // ==========================================
+    async function sendTelegramMessage(token, chatId, text) {
+      const cleanToken = (token || "").trim();
+      const cleanChatId = (chatId || "").trim();
+      if (!cleanToken || !cleanChatId) {
+        return { ok: false, error: "Bot Token သို့မဟုတ် Group Chat ID မထည့်ရသေးပါ။" };
+      }
+
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(cleanToken)}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: cleanChatId,
+            text,
+            parse_mode: "HTML"
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          return { ok: true };
+        }
+        return { ok: false, error: data.description || "Telegram API error" };
+      } catch (err) {
+        return { ok: false, error: "Network / CORS error: " + err.message };
+      }
+    }
+
+    function formatOrderTelegramText(order) {
+      return [
+        "<b>🛒 NEW ORDER RECEIVED</b>",
+        `<b>Order ID:</b> #${order.id}`,
+        `<b>User:</b> ${order.username}`,
+        `<b>Upline:</b> ${order.uplineType === "admin" ? `Admin (${order.uplineAdmin})` : "Founder"}`,
+        `<b>Category:</b> ${order.category}`,
+        `<b>Package:</b> ${order.packageName}`,
+        `<b>Sub-Package:</b> ${order.subPackageName}`,
+        `<b>Details:</b> <code>${order.targetDetail}</code>`,
+        `<b>Price:</b> <b>${Number(order.priceMmk).toLocaleString()} MMK</b>`,
+        `<b>Time:</b> ${order.createdAt}`
+      ].join("\n");
+    }
+
+    async function notifyOrderToTelegram(db, order) {
+      let targetBot = { token: db.founderBot?.token || "", chatId: db.founderBot?.chatId || "" };
+
+      if (order.uplineType === "admin" && order.uplineAdmin) {
+        const adm = db.users.find(u => u.role === "admin" && u.username === order.uplineAdmin);
+        if (adm && adm.botToken && adm.botChatId) {
+          targetBot = { token: adm.botToken, chatId: adm.botChatId };
+        }
+      }
+
+      if (!targetBot.token || !targetBot.chatId) return;
+      const result = await sendTelegramMessage(targetBot.token, targetBot.chatId, formatOrderTelegramText(order));
+      if (!result.ok) {
+        showToast("Order saved, Telegram send failed: " + result.error);
+      }
+    }
+
+    // ==========================================
+    // AUTH, SELF PASSWORD CHANGE & FORGOT PASSWORD
+    // ==========================================
+    function switchAuthTab(tab) {
+      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+    }
+
+    function toggleChangePasswordBox() {
+      const box = document.getElementById("changePasswordBox");
+      box.classList.toggle("hidden");
+    }
+
+    function handleSelfPasswordChange(e) {
+      e.preventDefault();
+      const role = document.getElementById("chgPassRole").value;
+      const u = document.getElementById("chgPassUsername").value.trim();
+      const curPass = document.getElementById("chgPassCurrent").value.trim();
+      const newPass = document.getElementById("chgPassNew").value.trim();
+
+      if (!newPass) {
+        showToast("Password အသစ် ထည့်ပါ။");
+        return;
+      }
+
+      const db = getDB();
+      const account = db.users.find(x => x.username === u && x.role === role);
+      if (!account) {
+        showToast("Account မတွေ့ပါ။");
+        return;
+      }
+      if (account.password !== curPass) {
+        showToast("လက်ရှိ Password မှားယွင်းနေပါသည်။");
+        return;
+      }
+
+      account.password = newPass;
+      saveDB(db);
+      e.target.reset();
+      document.getElementById("changePasswordBox").classList.add("hidden");
+      showToast("Password အသစ်သို့ ပြောင်းလဲပြီးပါပြီ။");
+    }
+
+    function toggleForgotPasswordBox() {
+      const box = document.getElementById("forgotPasswordBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        updateForgotContactLink();
+      }
+    }
+
+    function updateForgotContactLink() {
+      const db = getDB();
+      const inputVal = (document.getElementById("forgotUsernameInput")?.value || "").trim().toLowerCase();
+      const founderTg = parseTelegramContact(db.descriptions.addFundsTg || db.descriptions.applyAdminTg || "@draxfury");
+
+      let contactTg = founderTg;
+      let contactLabel = `Founder (${founderTg.label})`;
+
+      if (inputVal) {
+        const matchedUser = db.users.find(u => u.role === "user" && u.username.toLowerCase() === inputVal);
+        if (matchedUser && matchedUser.uplineType === "admin" && matchedUser.uplineAdmin) {
+          const adm = db.users.find(a => a.role === "admin" && a.username === matchedUser.uplineAdmin);
+          if (adm) {
+            const admTg = parseTelegramContact(adm.addFundsTg || founderTg.raw);
+            contactTg = admTg;
+            contactLabel = `Admin: ${adm.displayName || adm.username} (${admTg.label})`;
+          }
+        } else {
+          const matchedAdmin = db.users.find(a => a.role === "admin" && a.username.toLowerCase() === inputVal);
+          if (matchedAdmin) {
+            contactTg = founderTg;
+            contactLabel = `Founder (${founderTg.label})`;
+          }
+        }
+      }
+
+      document.getElementById("forgotContactResult").textContent = `ဆက်သွယ်ရန်: ${contactLabel}`;
+      const linkEl = document.getElementById("forgotTgLink");
+      linkEl.href = contactTg.url;
+      linkEl.textContent = `✈️ Telegram ဆက်သွယ်ရန် (${contactTg.label})`;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      if (!dbReady) {
+        showToast("Database ချိတ်ဆက်နေပါသည်။ ခဏစောင့်ပါ...");
+        return;
+      }
+      const role = document.getElementById("loginRole").value;
+      const u = document.getElementById("loginUsername").value.trim();
+      const p = document.getElementById("loginPassword").value.trim();
+      const db = getDB();
+
+      const user = db.users.find(x => x.username === u && x.password === p && x.role === role);
+      if (!user) {
+        showToast("Invalid credentials or role.");
+        return;
+      }
+      if (!user.active) {
+        showToast("Account is suspended.");
+        return;
+      }
+      if (role === "admin" && isAdminExpired(user)) {
+        showToast(`Admin သက်တမ်း (${user.expiryDate}) ကုန်ဆုံးသွားပါပြီ။ Founder ထံ ဆက်သွယ်ပါ။`);
+        return;
+      }
+
+      currentSession = { username: user.username, role: user.role };
+      lastReceiptOrder = null;
+      renderApp();
+      showToast(`Logged in as ${user.displayName || user.username}.`);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      if (!dbReady) {
+        showToast("Database ချိတ်ဆက်နေပါသည်။ ခဏစောင့်ပါ...");
+        return;
+      }
+      const u = document.getElementById("regUsername").value.trim();
+      const p = document.getElementById("regPassword").value.trim();
+      const adminRef = document.getElementById("regAdminRef").value.trim();
+      const db = getDB();
+
+      if (!u) {
+        showToast("Please enter a username.");
+        return;
+      }
+
+      const isDuplicate = db.users.some(x => x.role === "user" && x.username.toLowerCase() === u.toLowerCase());
+      if (isDuplicate) {
+        showToast("ဤ Username ကို အခြားသူအသုံးပြုပြီးသား ဖြစ်နေပါသည်။ Username အသစ်ရွေးပါ။");
+        return;
+      }
+
+      let uplineType = "founder";
+      let uplineAdmin = null;
+
+      if (adminRef) {
+        const matchedAdmin = db.users.find(x => x.role === "admin" && x.username === adminRef && x.active && !isAdminExpired(x));
+        if (!matchedAdmin) {
+          showToast("Specified Admin username not found, suspended, or expired.");
+          return;
+        }
+        uplineType = "admin";
+        uplineAdmin = matchedAdmin.username;
+        if (!db.adminProducts[uplineAdmin]) db.adminProducts[uplineAdmin] = [];
+      }
+
+      db.users.push({
+        username: u,
+        password: p,
+        role: "user",
+        displayName: u,
+        logo: "",
+        balance: 0,
+        active: true,
+        uplineType,
+        uplineAdmin
+      });
+
+      saveDB(db);
+      currentSession = { username: u, role: "user" };
+      lastReceiptOrder = null;
+      renderApp();
+      showToast(adminRef ? `Registered under Admin: ${adminRef}` : "Registered under Founder.");
+    }
+
+    function logout() {
+      currentSession = null;
+      lastReceiptOrder = null;
+      document.getElementById("loginForm").reset();
+      document.getElementById("registerForm").reset();
+      renderApp();
+    }
+
+    function getActiveUser(db) {
+      if (!currentSession) return null;
+      return db.users.find(x => x.username === currentSession.username && x.role === currentSession.role);
+    }
+
+    function applyTopLeftHeader(logoUrl, brandName) {
+      const imgEl = document.getElementById("headerBrandImg");
+      const fbEl = document.getElementById("headerBrandFallback");
+      const titleEl = document.getElementById("headerBrandTitle");
+
+      titleEl.textContent = brandName || "NEXUS HUB";
+      if (logoUrl && logoUrl.trim()) {
+        imgEl.src = logoUrl.trim();
+        imgEl.classList.remove("hidden");
+        fbEl.classList.add("hidden");
+      } else {
+        imgEl.removeAttribute("src");
+        imgEl.classList.add("hidden");
+        fbEl.classList.remove("hidden");
+      }
+    }
+
+    function updateHeaderBranding(db, activeUser) {
+      const founderBrandName = db.founderBrand?.name || "NEXUS HUB";
+      const founderBrandLogo = db.founderBrand?.logo || "";
+
+      if (!activeUser) {
+        applyTopLeftHeader(founderBrandLogo, founderBrandName);
+        return;
+      }
+
+      if (activeUser.role === "admin") {
+        applyTopLeftHeader(activeUser.logo || founderBrandLogo, activeUser.displayName || activeUser.username);
+      } else if (activeUser.role === "user" && activeUser.uplineType === "admin" && activeUser.uplineAdmin) {
+        const adm = db.users.find(u => u.role === "admin" && u.username === activeUser.uplineAdmin);
+        if (adm) {
+          applyTopLeftHeader(adm.logo || founderBrandLogo, adm.displayName || adm.username);
+        } else {
+          applyTopLeftHeader(founderBrandLogo, founderBrandName);
+        }
+      } else {
+        applyTopLeftHeader(founderBrandLogo, founderBrandName);
+      }
+    }
+
+    // ==========================================
+    // VIEW ROUTER
+    // ==========================================
+    function renderApp() {
+    if (typeof renderReceiptCard === 'function') { renderReceiptCard(lastReceiptOrder); }
+      ["authSection", "userSection", "adminSection", "founderSection", "headerUserArea"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+
+      const db = getDB();
+      if (!currentSession) {
+        updateHeaderBranding(db, null);
+        document.getElementById("authSection").classList.remove("hidden");
+        if (!document.getElementById("forgotPasswordBox").classList.contains("hidden")) {
+          updateForgotContactLink();
+        }
+        return;
+      }
+
+      const activeUser = getActiveUser(db);
+      if (!activeUser || !activeUser.active || (activeUser.role === "admin" && isAdminExpired(activeUser))) {
+        if (activeUser && activeUser.role === "admin" && isAdminExpired(activeUser)) {
+          showToast("Admin သက်တမ်းကုန်ဆုံးသွားပါပြီ။");
+        }
+        logout();
+        return;
+      }
+
+      updateHeaderBranding(db, activeUser);
+      document.getElementById("headerUserArea").classList.remove("hidden");
+      document.getElementById("headerUsername").textContent = activeUser.displayName || activeUser.username;
+      const badge = document.getElementById("headerRoleBadge");
+      badge.textContent = activeUser.role;
+      badge.className = "badge badge-" + activeUser.role;
+
+      if (activeUser.role === "user") {
+        document.getElementById("userSection").classList.remove("hidden");
+        renderUserDashboard(db, activeUser);
+      } else if (activeUser.role === "admin") {
+        document.getElementById("adminSection").classList.remove("hidden");
+        renderAdminDashboard(db, activeUser);
+      } else if (activeUser.role === "founder") {
+        document.getElementById("founderSection").classList.remove("hidden");
+        renderFounderDashboard(db);
+      }
+    }
+
+    // ==========================================
+    // USER DASHBOARD
+    // ==========================================
+    function switchUserTab(tab, btn) {
+      document.querySelectorAll("#userSection .nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["newOrder", "addFunds", "orderHistory", "applyAdmin"].forEach(t => {
+        document.getElementById("userTab-" + t).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    function getUserCatalog(db, activeUser) {
+      if (activeUser.uplineType === "admin" && activeUser.uplineAdmin) {
+        return db.adminProducts[activeUser.uplineAdmin] || [];
+      }
+      return db.founderProducts || [];
+    }
+
+    function renderUserDashboard(db, activeUser) {
+      document.getElementById("userBalanceDisplay").textContent = activeUser.balance.toLocaleString();
+
+      let uplineLabel = "Assigned Catalog: Founder";
+      let uplineLogo = db.founderBrand?.logo || FALLBACK_IMG;
+      let downlineUsers = [];
+      let downlineTitle = "Founder လက်အောက် User များ";
+
+      let addFundsText = db.descriptions.addFunds;
+      let addFundsTgRaw = db.descriptions.addFundsTg || "@draxfury";
+
+      if (activeUser.uplineType === "admin" && activeUser.uplineAdmin) {
+        const adm = db.users.find(u => u.role === "admin" && u.username === activeUser.uplineAdmin);
+        const admTitle = adm?.displayName ? `${adm.displayName} (@${adm.username})` : `@${activeUser.uplineAdmin}`;
+        uplineLabel = `Assigned Admin: ${admTitle}`;
+        uplineLogo = adm?.logo || db.founderBrand?.logo || FALLBACK_IMG;
+
+        downlineUsers = db.users.filter(u => u.role === "user" && u.uplineType === "admin" && u.uplineAdmin === activeUser.uplineAdmin);
+        downlineTitle = `Admin (${adm?.displayName || activeUser.uplineAdmin}) လက်အောက် User များ`;
+
+        if (adm) {
+          addFundsText = adm.addFundsText || db.descriptions.addFunds;
+          addFundsTgRaw = adm.addFundsTg || db.descriptions.addFundsTg || "@draxfury";
+        }
+      } else {
+        downlineUsers = db.users.filter(u => u.role === "user" && u.uplineType === "founder");
+        downlineTitle = "Founder လက်အောက် User များ";
+      }
+
+      document.getElementById("userUplineInfo").textContent = uplineLabel;
+      document.getElementById("userUplineLogo").src = uplineLogo;
+      document.getElementById("userDownlineLabel").textContent = downlineTitle;
+      document.getElementById("userDownlineCount").textContent = downlineUsers.length;
+
+      const afTg = parseTelegramContact(addFundsTgRaw);
+      document.getElementById("userAddFundsText").textContent = addFundsText;
+      const afBtn = document.getElementById("userAddFundsTgTag");
+      afBtn.href = afTg.url;
+      afBtn.textContent = `✈️ Telegram: ${afTg.label}`;
+
+      const aaTg = parseTelegramContact(db.descriptions.applyAdminTg || "@draxfury");
+      document.getElementById("userApplyAdminText").textContent = db.descriptions.applyAdmin;
+      const aaBtn = document.getElementById("userApplyAdminTgTag");
+      aaBtn.href = aaTg.url;
+      aaBtn.textContent = `✈️ Telegram: ${aaTg.label}`;
+
+      const myOrders = db.orders.filter(o => o.username === activeUser.username);
+      document.getElementById("userTotalOrders").textContent = myOrders.length;
+
+      populateUserPackages();
+      if (lastReceiptOrder) {
+        const refreshedReceipt = db.orders.find(o => o.id === lastReceiptOrder.id) || lastReceiptOrder;
+        renderReceiptCard(refreshedReceipt);
+      } else {
+        renderReceiptCard(null);
+      }
+
+      document.getElementById("userOrdersTable").innerHTML = myOrders.slice().reverse().map(o => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.category}</td>
+          <td><strong>${o.packageName}</strong><br><span style="color:#67e8f9; font-size:0.8rem;">${o.subPackageName}</span></td>
+          <td>${o.targetDetail}</td>
+          <td>${o.priceMmk.toLocaleString()} MMK</td>
+          <td><span class="status st-${o.status.toLowerCase().replace(/\s+/g, '')}">${o.status}</span></td>
+          <td><button class="btn-outline btn-sm" onclick="openReceiptById(${o.id})">View Receipt</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" style="text-align:center; color:var(--muted);">No orders yet</td></tr>`;
+    }
+
+    function populateUserPackages() {
+      const db = getDB();
+      const activeUser = getActiveUser(db);
+      const cat = document.getElementById("orderCategory").value;
+      const catalog = getUserCatalog(db, activeUser).filter(p => p.category === cat);
+      const pkgSelect = document.getElementById("orderPackage");
+      const prevPkg = pkgSelect.value;
+
+      if (!catalog.length) {
+        pkgSelect.innerHTML = `<option value="">No packages in this category</option>`;
+      } else {
+        pkgSelect.innerHTML = catalog.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+        if (prevPkg && catalog.some(p => String(p.id) === String(prevPkg))) {
+          pkgSelect.value = prevPkg;
+        }
+      }
+      populateUserSubPackages();
+    }
+
+    function populateUserSubPackages() {
+      const db = getDB();
+      const activeUser = getActiveUser(db);
+      const pkgId = Number(document.getElementById("orderPackage").value);
+      const catalog = getUserCatalog(db, activeUser);
+      const prod = catalog.find(p => p.id === pkgId);
+      const subSelect = document.getElementById("orderSubPackage");
+      const prevSub = subSelect.value;
+
+      if (!prod || !prod.subPackages || !prod.subPackages.length) {
+        subSelect.innerHTML = `<option value="">No sub-packages available</option>`;
+      } else {
+        subSelect.innerHTML = prod.subPackages.map(sp =>
+          `<option value="${sp.id}">${sp.name} — ${Number(sp.priceMmk).toLocaleString()} MMK</option>`
+        ).join("");
+        if (prevSub && prod.subPackages.some(sp => String(sp.id) === String(prevSub))) {
+          subSelect.value = prevSub;
+        }
+      }
+      renderSelectedPackagePreview();
+    }
+
+    function renderSelectedPackagePreview() {
+      const db = getDB();
+      const activeUser = getActiveUser(db);
+      const pkgId = Number(document.getElementById("orderPackage").value);
+      const subId = Number(document.getElementById("orderSubPackage").value);
+      const catalog = getUserCatalog(db, activeUser);
+      const prod = catalog.find(p => p.id === pkgId);
+      const box = document.getElementById("selectedPackagePreview");
+      const targetInput = document.getElementById("orderTargetDetail");
+
+      if (!prod) {
+        box.innerHTML = `<div style="color:var(--muted); font-size:0.88rem;">Selected category has no available package.</div>`;
+        document.getElementById("dynamicTargetLabel").textContent = "Game ID / Account / Link";
+        targetInput.placeholder = "သက်ဆိုင်ရာ Game ID, Account သို့မဟုတ် Link ထည့်ပါ";
+        return;
+      }
+
+      const sub = (prod.subPackages || []).find(s => s.id === subId);
+      const priceMmk = sub ? Number(sub.priceMmk) : 0;
+      const subLabel = sub ? sub.name : "No option";
+      const displayImg = (sub && sub.image) ? sub.image : (prod.image || FALLBACK_IMG);
+
+      box.innerHTML = `
+        <img src="${displayImg}" alt="${subLabel}" class="product-preview-img" onerror="this.src='${FALLBACK_IMG}'" />
+        <div class="product-preview-meta">
+          <div style="font-size:0.78rem; color:#67e8f9; font-weight:700;">${prod.category} • ${prod.name}</div>
+          <h3>${subLabel}</h3>
+          <div class="product-price-tag">${priceMmk.toLocaleString()} MMK</div>
+          ${(sub && sub.duration) ? `<div style="font-size:0.82rem; color:#93c5fd; margin-top:4px;">ကြာချိန်: ${sub.duration}</div>` : ""}
+          ${(sub && sub.description) ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">${sub.description}</div>` : ""}
+        </div>
+      `;
+      document.getElementById("dynamicTargetLabel").textContent = prod.hint || "Game ID / Account / Link";
+      targetInput.placeholder = prod.placeholder || "သက်ဆိုင်ရာ Game ID, Account သို့မဟုတ် Link ထည့်ပါ";
+    }
+
+    async function submitOrder(e) {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    const db = getDB();
+    const activeUser = getActiveUser(db);
+    if (!activeUser) return;
+
+    const catEl = document.getElementById("orderCategory");
+    const pkgEl = document.getElementById("orderPackage");
+    const subEl = document.getElementById("orderSubPackage");
+    const infoEl = document.getElementById("orderTargetDetail") || document.getElementById("orderAccountInfo") || document.querySelector("#userTab-newOrder input[type='text']");
+
+    const cat = catEl ? String(catEl.value || "").trim() : "";
+    const pkgRaw = pkgEl ? String(pkgEl.value || "").trim() : "";
+    const subRaw = subEl ? String(subEl.value || "").trim() : "";
+    const accountInfo = infoEl ? String(infoEl.value || "").trim() : "";
+
+    const catalog = (typeof getUserCatalog === "function") ? getUserCatalog(db, activeUser) : (db.catalog || []);
+    let prod = catalog.find(p => String(p.p_id ?? p.id) === pkgRaw) || null;
+    if (!prod && pkgEl && pkgEl.selectedOptions && pkgEl.selectedOptions[0]) {
+      const pTxt = String(pkgEl.selectedOptions[0].textContent || "").trim();
+      prod = catalog.find(p => String(p.name || p.title || "").trim() === pTxt) || null;
+    }
+
+    let sub = null;
+    if (prod && Array.isArray(prod.subPackages)) {
+      sub = prod.subPackages.find(s => String(s.id) === subRaw) || null;
+    }
+    if (!sub && Array.isArray(db.catalog)) {
+      for (const item of db.catalog) {
+        if (Array.isArray(item.subPackages)) {
+          const found = item.subPackages.find(s => String(s.id) === subRaw);
+          if (found) {
+            sub = found;
+            if (!prod) prod = item;
+            break;
+          }
+        }
+      }
+    }
+
+    let priceMmk = 0;
+    let subName = "";
+    if (sub) {
+      priceMmk = Number(sub.priceMmk ?? sub.price ?? 0);
+      subName = String(sub.name || sub.title || "").trim();
+    } else if (subEl && subEl.selectedOptions && subEl.selectedOptions[0]) {
+      const txt = String(subEl.selectedOptions[0].textContent || "").trim();
+      const numMatch = txt.match(/([0-9][0-9,]*)\s*MMK/i);
+      if (numMatch) {
+        priceMmk = Number(numMatch[1].replace(/,/g, ""));
+        subName = txt.split("—")[0].split("-")[0].trim() || txt;
+      }
+    }
+
+    const pkgName = prod ? String(prod.name || prod.title || "").trim() : (pkgEl && pkgEl.selectedOptions && pkgEl.selectedOptions[0] ? String(pkgEl.selectedOptions[0].textContent || "").trim() : "");
+
+    if (!pkgName || !subName || priceMmk <= 0) {
+      const msg = "Package နှင့် Sub-Package ကို မှန်ကန်စွာ ရွေးချယ်ပါ။";
+      if (typeof showActionFeedback === "function") showActionFeedback(msg);
+      else if (typeof showToast === "function") showToast(msg);
+      return;
+    }
+
+    const curBal = Number(activeUser.balance || 0);
+    if (curBal < priceMmk) {
+      const msg = `Balance မလုံလောက်ပါ။ လိုအပ်ငွေ: ${priceMmk.toLocaleString()} MMK, လက်ကျန်: ${curBal.toLocaleString()} MMK`;
+      if (typeof showActionFeedback === "function") showActionFeedback(msg);
+      else if (typeof showToast === "function") showToast(msg);
+      return;
+    }
+
+    const nextBal = Math.max(0, curBal - priceMmk);
+    activeUser.balance = nextBal;
+    const uInDb = (db.users || []).find(u => u.username === activeUser.username);
+    if (uInDb) uInDb.balance = nextBal;
+    if (currentSession && currentSession.username === activeUser.username) {
+      currentSession.balance = nextBal;
+    }
+
+    if (!Array.isArray(db.orders)) db.orders = [];
+    const newOrder = {
+      id: "ORD-" + Date.now().toString().slice(-6),
+      username: activeUser.username,
+      uplineAdmin: activeUser.uplineAdmin || "",
+      category: cat || (prod && prod.category) || "Order",
+      packageName: pkgName,
+      subPackageName: subName,
+      accountInfo: accountInfo,
+      priceMmk: priceMmk,
+      status: "Pending",
+      createdAt: new Date().toLocaleString()
+    };
+    db.orders.unshift(newOrder);
+    if (typeof lastReceiptOrder !== "undefined") {
+      lastReceiptOrder = newOrder;
+    }
+    if (infoEl) infoEl.value = "";
+
+    const successMsg = "Order အောင်မြင်ပါသည် — Order History တွင် ကြည့်ရှုနိုင်ပါသည်";
+    saveDB(db);
+    if (typeof renderReceiptCard === "function") {
+      renderReceiptCard(newOrder);
+    }
+    if (typeof showActionFeedback === "function") {
+      showActionFeedback(`${successMsg} (${newOrder.id} | -${priceMmk.toLocaleString()} MMK | လက်ကျန်: ${nextBal.toLocaleString()} MMK)`);
+    } else if (typeof showToast === "function") {
+      showToast(successMsg);
+    }
+  }
+
+    function renderReceiptCard(order) {
+      const box = document.getElementById("orderReceiptBox");
+      if (!order) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="receipt-header">
+          <div>
+            <div style="font-size:0.75rem; color:#6ee7b7; font-weight:700; text-transform:uppercase;">ORDER RECEIPT</div>
+            <h3 style="font-size:1.05rem;">Receipt #${order.id}</h3>
+          </div>
+          <span class="status st-${order.status.toLowerCase().replace(/\s+/g, '')}">${order.status}</span>
+        </div>
+        <div class="receipt-row"><span style="color:var(--muted);">Date & Time</span><strong>${order.createdAt || "-"}</strong></div>
+        <div class="receipt-row"><span style="color:var(--muted);">Category</span><strong>${order.category}</strong></div>
+        <div class="receipt-row"><span style="color:var(--muted);">Package</span><strong>${order.packageName}</strong></div>
+        <div class="receipt-row"><span style="color:var(--muted);">Sub-Package</span><strong style="color:#67e8f9;">${order.subPackageName}</strong></div>
+        <div class="receipt-row"><span style="color:var(--muted);">Target Details</span><strong>${order.targetDetail}</strong></div>
+        <div class="receipt-row"><span style="color:var(--muted);">Total Paid</span><strong style="color:var(--success);">${Number(order.priceMmk).toLocaleString()} MMK</strong></div>
+        <div class="receipt-actions">
+          <button type="button" class="btn-success" onclick="repurchaseFromReceipt(${order.id})">🔁 Receipt ပါအတိုင်း ထပ်မှာယူရန်</button>
+        <button type="button" class="btn-primary" onclick="startNextOrderFromReceipt()">➕ နောက် Order တင်ရန်</button>
+      </div>
+    `;
+    const dbNow = (typeof getDB === "function") ? getDB() : null;
+    const uNow = (dbNow && order.username) ? (dbNow.users || []).find(x => x.username === order.username) : null;
+    if (uNow) {
+      box.innerHTML += `<div class="receipt-row" style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(255,255,255,0.14);"><span style="color:var(--muted);">Remaining Balance</span><strong style="color:#93c5fd;">${Number(uNow.balance || 0).toLocaleString()} MMK</strong></div>`;
+    }
+  }
+
+  function startNextOrderFromReceipt() {
+    lastReceiptOrder = null;
+    renderReceiptCard(null);
+    const targetInput = document.getElementById("orderTargetDetail");
+    if (targetInput) {
+      targetInput.value = "";
+      targetInput.focus();
+      targetInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (typeof showActionFeedback === "function") {
+      showActionFeedback("Order အသစ်တင်ရန် အသင့်ဖြစ်ပါပြီ။ Package နှင့် အချက်အလက်ကို ထည့်သွင်းပါ။");
+    }
+  }
+
+    function openReceiptById(orderId) {
+      const db = getDB();
+      const found = db.orders.find(o => o.id === orderId);
+      if (!found) return;
+      lastReceiptOrder = found;
+      switchUserTab("newOrder", document.querySelector("#userSection .nav-btn"));
+      renderReceiptCard(found);
+      document.getElementById("orderReceiptBox").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function repurchaseFromReceipt(orderId) {
+      const db = getDB();
+      const activeUser = getActiveUser(db);
+      const prevOrder = db.orders.find(o => o.id === orderId);
+      if (!prevOrder || !activeUser) return;
+
+      const catalog = getUserCatalog(db, activeUser);
+      const prod = catalog.find(p => p.id === prevOrder.packageId) || catalog.find(p => p.name === prevOrder.packageName);
+      const sub = prod ? ((prod.subPackages || []).find(s => s.id === prevOrder.subPackageId) || (prod.subPackages || []).find(s => s.name === prevOrder.subPackageName)) : null;
+
+      if (!prod || !sub) {
+        showToast("This package/sub-package is no longer available.");
+        return;
+      }
+
+      const priceMmk = Number(sub.priceMmk);
+      if (activeUser.balance < priceMmk) {
+        showToast("Insufficient balance for repurchase.");
+        return;
+      }
+
+      activeUser.balance -= priceMmk;
+      const repeatedOrder = {
+        id: Math.floor(10000 + Math.random() * 89999),
+        username: activeUser.username,
+        uplineType: activeUser.uplineType,
+        uplineAdmin: activeUser.uplineAdmin,
+        category: prod.category,
+        packageId: prod.id,
+        packageName: prod.name,
+        subPackageId: sub.id,
+        subPackageName: sub.name,
+        targetDetail: prevOrder.targetDetail,
+        priceMmk,
+        status: "Pending",
+        createdAt: new Date().toLocaleString()
+      };
+
+      db.orders.push(repeatedOrder);
+      lastReceiptOrder = repeatedOrder;
+      saveDB(db);
+      renderApp();
+      showToast(`Repurchased (#${repeatedOrder.id}) using receipt #${orderId}.`);
+      await notifyOrderToTelegram(db, repeatedOrder);
+    }
+
+    // ==========================================
+    // ADMIN DASHBOARD
+    // ==========================================
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll("#adminSection .nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["products", "orders", "users", "telegramBot", "addFundsInfo"].forEach(t => {
+        document.getElementById("adminTab-" + t).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    function renderAdminDashboard(db, activeAdmin) {
+      document.getElementById("adminPanelLogo").src = activeAdmin.logo || db.founderBrand?.logo || FALLBACK_IMG;
+      document.getElementById("adminPanelTitle").textContent = `${activeAdmin.displayName || activeAdmin.username} — Admin Panel`;
+      document.getElementById("adminExpirySubtitle").textContent = activeAdmin.expiryDate
+        ? `သက်တမ်းကုန်ဆုံးရက်: ${activeAdmin.expiryDate} • Manage packages, sub-packages, orders, user balances, bot & contact.`
+        : "သက်တမ်း: Unlimited • Manage packages, sub-packages, orders, user balances, bot & contact.";
+
+      document.getElementById("admBotTokenInput").value = activeAdmin.botToken || "";
+      document.getElementById("admBotChatIdInput").value = activeAdmin.botChatId || "";
+
+      document.getElementById("admAddFundsTextInput").value = activeAdmin.addFundsText || db.descriptions.addFunds;
+      document.getElementById("admAddFundsTgInput").value = activeAdmin.addFundsTg || db.descriptions.addFundsTg || "@draxfury";
+
+      const myProds = db.adminProducts[activeAdmin.username] || [];
+      const myUsers = db.users.filter(u => u.role === "user" && u.uplineType === "admin" && u.uplineAdmin === activeAdmin.username);
+      const myOrders = db.orders.filter(o => o.uplineType === "admin" && o.uplineAdmin === activeAdmin.username);
+
+      document.getElementById("adminProductCount").textContent = myProds.length;
+      document.getElementById("adminUserCount").textContent = myUsers.length;
+      document.getElementById("adminOrderCount").textContent = myOrders.length;
+
+      document.getElementById("adminProductsTable").innerHTML = myProds.map((p, pIdx) => {
+        const subsHtml = (p.subPackages || []).map((sp, sIdx) => `
+          <div class="subpkg-row">
+            <img src="${sp.image || p.image || FALLBACK_IMG}" class="sub-thumb" onerror="this.src='${FALLBACK_IMG}'" />
+            <strong style="min-width:95px;">${sp.name}</strong>
+            <input type="number" id="admSubPrice-${pIdx}-${sIdx}" value="${sp.priceMmk}" style="width:92px; padding:4px 6px;" />
+            <input type="text" id="admSubImg-${pIdx}-${sIdx}" placeholder="Sub Image URL" style="width:125px; padding:4px 6px;" />
+            <button class="btn-warning btn-sm" onclick="adminUpdateSub(${pIdx}, ${sIdx})">Save</button>
+            <button class="btn-danger btn-sm" onclick="adminDeleteSub(${pIdx}, ${sIdx})">x</button>
+          </div>
+        `).join("") || `<div style="color:var(--muted); font-size:0.8rem;">No sub-packages</div>`;
+
+        return `
+          <tr>
+            <td><img src="${p.image || FALLBACK_IMG}" class="thumb-sm" onerror="this.src='${FALLBACK_IMG}'" /></td>
+            <td>
+              <div style="font-size:0.75rem; color:#67e8f9;">${p.category}</div>
+              <strong>${p.name}</strong>
+              <div style="margin-top:8px; display:flex; flex-direction:column; gap:5px; min-width:175px;">
+                <input type="text" id="admEditLabel-${pIdx}" value="${p.hint || ""}" placeholder="Target Label" style="padding:4px 7px; font-size:0.78rem;" />
+                <input type="text" id="admEditPlaceholder-${pIdx}" value="${p.placeholder || ""}" placeholder="Target Placeholder" style="padding:4px 7px; font-size:0.78rem;" />
+                <button class="btn-outline btn-sm" onclick="adminUpdateTargetMeta(${pIdx})">Save Label & Placeholder</button>
+                <input type="text" id="admEditImg-${pIdx}" placeholder="New Pkg Image URL" style="padding:4px 7px; font-size:0.78rem; margin-top:4px;" />
+                <button class="btn-outline btn-sm" onclick="adminUpdateImage(${pIdx})">Update Pkg Img</button>
+              </div>
+            </td>
+            <td><div class="subpkg-box">${subsHtml}</div></td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:6px; min-width:170px;">
+                <input type="text" id="admNewSubName-${pIdx}" placeholder="Sub-package name" style="padding:5px 7px; font-size:0.8rem;" />
+                <input type="number" id="admNewSubPrice-${pIdx}" placeholder="Price (MMK)" style="padding:5px 7px; font-size:0.8rem;" />
+                <input type="text" id="admNewSubImg-${pIdx}" placeholder="Sub Image URL (Optional)" style="padding:5px 7px; font-size:0.8rem;" />
+                <button class="btn-success btn-sm" onclick="adminAddSub(${pIdx})">+ Add Sub</button>
+              </div>
+            </td>
+            <td>
+              <button class="btn-danger btn-sm" onclick="adminDeleteProduct(${pIdx})">Delete Pkg</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No packages yet</td></tr>`;
+
+      document.getElementById("adminUsersTable").innerHTML = myUsers.map(u => `
+        <tr>
+          <td>
+            <strong>${u.username}</strong><br>
+            <span style="font-size:0.78rem; color:var(--muted);">Pass: <code>${u.password}</code></span>
+          </td>
+          <td style="color:var(--success); font-weight:700;">${u.balance.toLocaleString()} MMK</td>
+          <td style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="number" id="admBal-${u.username}" placeholder="MMK" style="width:105px; padding:6px 8px;" />
+            <button class="btn-success btn-sm" onclick="adjustBalanceByUsername('${u.username}', 1, 'admBal-')">+ ငွေထည့်</button>
+            <button class="btn-danger btn-sm" onclick="adjustBalanceByUsername('${u.username}', -1, 'admBal-')">- ငွေထုတ်</button>
+          </td>
+          <td style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="admPass-${u.username}" placeholder="New Password" style="width:120px; padding:6px 8px;" />
+            <button class="btn-warning btn-sm" onclick="resetUserPassword('${u.username}', 'admPass-')">Reset Pass</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No users assigned to this admin</td></tr>`;
+
+      document.getElementById("adminOrdersTable").innerHTML = myOrders.slice().reverse().map(o => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.username}</td>
+          <td>${o.category}</td>
+          <td><strong>${o.packageName}</strong><br><span style="color:#67e8f9; font-size:0.8rem;">${o.subPackageName}</span></td>
+          <td>${o.targetDetail}</td>
+          <td>${o.priceMmk.toLocaleString()} MMK</td>
+          <td><span class="status st-${o.status.toLowerCase().replace(/\s+/g, '')}">${o.status}</span></td>
+          <td>
+            <select onchange="updateOrderStatus(${o.id}, this.value)" style="padding:5px 8px;">
+              <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="In Progress" ${o.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
+              <option value="Canceled" ${o.status === 'Canceled' ? 'selected' : ''}>Canceled (Refund)</option>
+            </select>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" style="text-align:center; color:var(--muted);">No orders yet</td></tr>`;
+    }
+
+    function adminUpdateTargetMeta(pIdx) {
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      const prod = db.adminProducts[activeAdmin.username][pIdx];
+      if (!prod) return;
+      prod.hint = document.getElementById(`admEditLabel-${pIdx}`).value.trim() || "Game ID / Account / Link";
+      prod.placeholder = document.getElementById(`admEditPlaceholder-${pIdx}`).value.trim() || "သက်ဆိုင်ရာ အချက်အလက် ထည့်ပါ";
+      saveDB(db);
+      renderApp();
+      showToast("Target label & placeholder updated.");
+    }
+
+    function adminSaveTelegramBot(e) {
+      e.preventDefault();
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      if (!activeAdmin) return;
+      activeAdmin.botToken = document.getElementById("admBotTokenInput").value.trim();
+      activeAdmin.botChatId = document.getElementById("admBotChatIdInput").value.trim();
+      saveDB(db);
+      showToast("Admin Telegram Bot settings saved.");
+    }
+
+    async function adminTestTelegramBot() {
+      const token = document.getElementById("admBotTokenInput").value.trim();
+      const chatId = document.getElementById("admBotChatIdInput").value.trim();
+      showToast("Sending test message to Telegram...");
+      const res = await sendTelegramMessage(token, chatId, "<b>🧪 ADMIN BOT TEST</b>\nTelegram order bot connection is working!");
+      showToast(res.ok ? "Test message sent successfully!" : "Test failed: " + res.error);
+    }
+
+    function adminSaveAddFundsInfo(e) {
+      e.preventDefault();
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      if (!activeAdmin) return;
+
+      activeAdmin.addFundsText = document.getElementById("admAddFundsTextInput").value.trim();
+      activeAdmin.addFundsTg = document.getElementById("admAddFundsTgInput").value.trim() || "@draxfury";
+
+      saveDB(db);
+      renderApp();
+      showToast("Admin Add Funds info & Telegram username/link saved.");
+    }
+
+    function adminAddProduct(e) {
+      e.preventDefault();
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      if (!db.adminProducts[activeAdmin.username]) db.adminProducts[activeAdmin.username] = [];
+
+      const cat = document.getElementById("admProdCat").value;
+      const name = document.getElementById("admProdName").value.trim();
+      const subName = document.getElementById("admSubName").value.trim();
+      const subPrice = Number(document.getElementById("admSubPrice").value);
+      const hint = document.getElementById("admProdHint").value.trim() || "Game ID / Link / Account";
+      const placeholder = document.getElementById("admProdPlaceholder").value.trim() || "သက်ဆိုင်ရာ အချက်အလက် ထည့်ပါ";
+
+      readImageInput("admProdImgUrl", "admProdImgFile", FALLBACK_IMG, (pkgImg) => {
+        readImageInput("admSubImgUrl", "admSubImgFile", pkgImg, (subImg) => {
+          db.adminProducts[activeAdmin.username].push({
+            id: Math.floor(2000 + Math.random() * 7999),
+            category: cat,
+            name,
+            image: pkgImg,
+            hint,
+            placeholder,
+            subPackages: [{ id: Date.now(), name: subName,
+            duration: (document.getElementById("fndSubDuration")?.value || "").trim(),
+            description: (document.getElementById("fndSubDesc")?.value || "").trim(),
+            duration: (document.getElementById("admSubDuration")?.value || "").trim(),
+            description: (document.getElementById("admSubDesc")?.value || "").trim(), priceMmk: subPrice, image: subImg }]
+          });
+          saveDB(db);
+          e.target.reset();
+          renderApp();
+          showToast("Admin package & sub-package added.");
+        });
+      });
+    }
+
+    function adminUpdateSub(pIdx, sIdx) {
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      const prod = db.adminProducts[activeAdmin.username][pIdx];
+      const newPrice = Number(document.getElementById(`admSubPrice-${pIdx}-${sIdx}`).value);
+      const newImg = document.getElementById(`admSubImg-${pIdx}-${sIdx}`).value.trim();
+      if (!prod || !prod.subPackages[sIdx]) return;
+
+      if (newPrice > 0) prod.subPackages[sIdx].priceMmk = newPrice;
+      if (newImg) prod.subPackages[sIdx].image = newImg;
+
+      saveDB(db);
+      renderApp();
+      showToast("Sub-package updated.");
+    }
+
+    function adminAddSub(pIdx) {
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      const prod = db.adminProducts[activeAdmin.username][pIdx];
+      const name = document.getElementById(`admNewSubName-${pIdx}`).value.trim();
+      const price = Number(document.getElementById(`admNewSubPrice-${pIdx}`).value);
+      const imgUrl = document.getElementById(`admNewSubImg-${pIdx}`).value.trim();
+      if (!prod || !name || price <= 0) {
+        showToast("Enter sub-package name and valid price.");
+        return;
+      }
+      prod.subPackages.push({
+        id: Date.now() + Math.floor(Math.random() * 100),
+        name,
+        priceMmk: price,
+        image: imgUrl || prod.image || FALLBACK_IMG
+      });
+      saveDB(db);
+      renderApp();
+      showToast("Sub-package added.");
+    }
+
+    function adminDeleteSub(pIdx, sIdx) {
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      const prod = db.adminProducts[activeAdmin.username][pIdx];
+      if (!prod) return;
+      prod.subPackages.splice(sIdx, 1);
+      saveDB(db);
+      renderApp();
+      showToast("Sub-package removed.");
+    }
+
+    function adminUpdateImage(pIdx) {
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      const prod = db.adminProducts[activeAdmin.username][pIdx];
+      const url = document.getElementById(`admEditImg-${pIdx}`).value.trim();
+      if (!prod || !url) return;
+      prod.image = url;
+      saveDB(db);
+      renderApp();
+      showToast("Package image updated.");
+    }
+
+    function adminDeleteProduct(pIdx) {
+      if (!confirm("Delete this package?")) return;
+      const db = getDB();
+      const activeAdmin = getActiveUser(db);
+      db.adminProducts[activeAdmin.username].splice(pIdx, 1);
+      saveDB(db);
+      renderApp();
+      showToast("Package removed.");
+    }
+
+    // ==========================================
+    // FOUNDER DASHBOARD
+    // ==========================================
+    function switchFounderTab(tab, btn) {
+      document.querySelectorAll("#founderSection .nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["admins", "catalogRate", "users", "orders", "telegramBot", "descriptions"].forEach(t => {
+        document.getElementById("founderTab-" + t).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    function renderFounderDashboard(db) {
+      document.getElementById("founderPanelLogo").src = db.founderBrand?.logo || FALLBACK_IMG;
+      document.getElementById("fndHeaderNameInput").value = db.founderBrand?.name || "NEXUS HUB";
+      document.getElementById("fndHeaderLogoUrl").value = (db.founderBrand?.logo && !db.founderBrand.logo.startsWith("data:")) ? db.founderBrand.logo : "";
+
+      document.getElementById("fndBotTokenInput").value = db.founderBot?.token || "";
+      document.getElementById("fndBotChatIdInput").value = db.founderBot?.chatId || "";
+
+      const admins = db.users.filter(u => u.role === "admin");
+      const users = db.users.filter(u => u.role === "user");
+
+      document.getElementById("founderRateDisplay").textContent = db.usdRate.toLocaleString();
+      document.getElementById("founderUsdRateInput").value = db.usdRate;
+      document.getElementById("founderProdCount").textContent = db.founderProducts.length;
+      document.getElementById("founderAdmCount").textContent = admins.length;
+      document.getElementById("founderOrdCount").textContent = db.orders.length;
+
+      document.getElementById("descAddFundsInput").value = db.descriptions.addFunds;
+      document.getElementById("tgAddFundsInput").value = db.descriptions.addFundsTg || "@draxfury";
+      document.getElementById("descApplyAdminInput").value = db.descriptions.applyAdmin;
+      document.getElementById("tgApplyAdminInput").value = db.descriptions.applyAdminTg || "@draxfury";
+
+      document.getElementById("founderAdminsTable").innerHTML = admins.map((a, idx) => {
+        const expired = isAdminExpired(a);
+        const statusCls = !a.active ? "st-inactive" : (expired ? "st-expired" : "st-active");
+        const statusLabel = !a.active ? "Suspended" : (expired ? "Expired" : "Active");
+        return `
+          <tr>
+            <td><img src="${a.logo || FALLBACK_IMG}" class="thumb-sm" onerror="this.src='${FALLBACK_IMG}'" /></td>
+            <td>
+              <strong>${a.displayName || a.username}</strong><br>
+              <span style="color:var(--muted); font-size:0.78rem;">User: <code>${a.username}</code></span>
+            </td>
+            <td><code>${a.password}</code></td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:6px; min-width:165px;">
+                <input type="date" id="editAdmExpiry-${idx}" value="${a.expiryDate || ""}" style="padding:4px 7px; font-size:0.8rem;" />
+                <div style="display:flex; gap:6px;">
+                  <button class="btn-warning btn-sm" onclick="updateAdminExpiry(${idx})">Save Date</button>
+                  <button class="btn-outline btn-sm" onclick="clearAdminExpiry(${idx})">Unlimited</button>
+                </div>
+                <div style="font-size:0.75rem; color:${expired ? '#fda4af' : 'var(--muted)'};">
+                  ${a.expiryDate ? `Expiry: ${a.expiryDate}` : "No expiry (Unlimited)"}
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:6px; min-width:165px;">
+                <input type="text" id="editAdmName-${idx}" value="${a.displayName || a.username}" placeholder="Admin Name" style="padding:4px 7px; font-size:0.8rem;" />
+                <input type="text" id="editAdmLogo-${idx}" placeholder="New Logo URL" style="padding:4px 7px; font-size:0.8rem;" />
+                <button class="btn-outline btn-sm" onclick="updateAdminProfile(${idx})">Save Name / Logo</button>
+              </div>
+            </td>
+            <td>
+              <div style="margin-bottom:6px;">
+                <span class="status ${statusCls}">${statusLabel}</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-warning btn-sm" onclick="toggleAdmin('${a.username}')">${a.active ? 'Suspend' : 'Activate'}</button>
+                <button class="btn-danger btn-sm" onclick="deleteAdmin('${a.username}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No admins</td></tr>`;
+
+      document.getElementById("founderProductsTable").innerHTML = db.founderProducts.map((p, pIdx) => {
+        const subsHtml = (p.subPackages || []).map((sp, sIdx) => `
+          <div class="subpkg-row">
+            <img src="${sp.image || p.image || FALLBACK_IMG}" class="sub-thumb" onerror="this.src='${FALLBACK_IMG}'" />
+            <strong style="min-width:90px;">${sp.name}</strong>
+            <span style="color:#67e8f9; font-size:0.76rem;">$</span>
+            <input type="number" step="0.01" id="fndSubUsd-${pIdx}-${sIdx}" value="${sp.priceUsd}" style="width:70px; padding:4px 6px;" />
+            <span style="color:var(--success); font-weight:700; font-size:0.78rem;">${Number(sp.priceMmk).toLocaleString()} MMK</span>
+            <input type="text" id="fndSubImg-${pIdx}-${sIdx}" placeholder="Sub Img URL" style="width:115px; padding:4px 6px;" />
+            <button class="btn-warning btn-sm" onclick="founderUpdateSub(${pIdx}, ${sIdx})">Save</button>
+            <button class="btn-danger btn-sm" onclick="founderDeleteSub(${pIdx}, ${sIdx})">x</button>
+          </div>
+        `).join("") || `<div style="color:var(--muted); font-size:0.8rem;">No sub-packages</div>`;
+
+        return `
+          <tr>
+            <td><img src="${p.image || FALLBACK_IMG}" class="thumb-sm" onerror="this.src='${FALLBACK_IMG}'" /></td>
+            <td>
+              <div style="font-size:0.75rem; color:#67e8f9;">${p.category}</div>
+              <strong>${p.name}</strong>
+              <div style="margin-top:8px; display:flex; flex-direction:column; gap:5px; min-width:175px;">
+                <input type="text" id="fndEditLabel-${pIdx}" value="${p.hint || ""}" placeholder="Target Label" style="padding:4px 7px; font-size:0.78rem;" />
+                <input type="text" id="fndEditPlaceholder-${pIdx}" value="${p.placeholder || ""}" placeholder="Target Placeholder" style="padding:4px 7px; font-size:0.78rem;" />
+                <button class="btn-outline btn-sm" onclick="founderUpdateTargetMeta(${pIdx})">Save Label & Placeholder</button>
+                <input type="text" id="fndEditImg-${pIdx}" placeholder="New Pkg Image URL" style="padding:4px 7px; font-size:0.78rem; margin-top:4px;" />
+                <button class="btn-outline btn-sm" onclick="founderUpdateImage(${pIdx})">Update Pkg Img</button>
+              </div>
+            </td>
+            <td><div class="subpkg-box">${subsHtml}</div></td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:6px; min-width:170px;">
+                <input type="text" id="fndNewSubName-${pIdx}" placeholder="Sub-package name" style="padding:5px 7px; font-size:0.8rem;" />
+                <input type="number" step="0.01" id="fndNewSubUsd-${pIdx}" placeholder="USD ($)" style="padding:5px 7px; font-size:0.8rem;" />
+                <input type="text" id="fndNewSubImg-${pIdx}" placeholder="Sub Image URL (Optional)" style="padding:5px 7px; font-size:0.8rem;" />
+                <button class="btn-success btn-sm" onclick="founderAddSub(${pIdx})">+ Add Sub</button>
+              </div>
+            </td>
+            <td>
+              <button class="btn-danger btn-sm" onclick="founderDeleteProduct(${pIdx})">Delete Pkg</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No founder packages</td></tr>`;
+
+      document.getElementById("founderUsersTable").innerHTML = users.map(u => {
+        let uplineText = "Founder";
+        if (u.uplineType === "admin" && u.uplineAdmin) {
+          const adm = db.users.find(x => x.role === "admin" && x.username === u.uplineAdmin);
+          uplineText = `Admin: ${adm?.displayName || u.uplineAdmin}`;
+        }
+        return `
+          <tr>
+            <td>
+              <strong>${u.username}</strong><br>
+              <span style="font-size:0.78rem; color:var(--muted);">Pass: <code>${u.password}</code></span>
+            </td>
+            <td>${uplineText}</td>
+            <td style="color:var(--success); font-weight:700;">${u.balance.toLocaleString()} MMK</td>
+            <td style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <input type="number" id="fndBal-${u.username}" placeholder="MMK" style="width:105px; padding:6px 8px;" />
+              <button class="btn-success btn-sm" onclick="adjustBalanceByUsername('${u.username}', 1, 'fndBal-')">+ ငွေထည့်</button>
+              <button class="btn-danger btn-sm" onclick="adjustBalanceByUsername('${u.username}', -1, 'fndBal-')">- ငွေထုတ်</button>
+            </td>
+            <td style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="fndPass-${u.username}" placeholder="New Password" style="width:120px; padding:6px 8px;" />
+              <button class="btn-warning btn-sm" onclick="resetUserPassword('${u.username}', 'fndPass-')">Reset Pass</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No users</td></tr>`;
+
+      document.getElementById("founderOrdersTable").innerHTML = db.orders.slice().reverse().map(o => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.username}</td>
+          <td>${o.uplineType === "admin" ? `Admin (${o.uplineAdmin})` : "Founder"}</td>
+          <td><strong>${o.packageName}</strong><br><span style="color:#67e8f9; font-size:0.8rem;">${o.subPackageName}</span></td>
+          <td>${o.targetDetail}</td>
+          <td>${o.priceMmk.toLocaleString()} MMK</td>
+          <td><span class="status st-${o.status.toLowerCase().replace(/\s+/g, '')}">${o.status}</span></td>
+          <td>
+            <select onchange="updateOrderStatus(${o.id}, this.value)" style="padding:5px 8px;">
+              <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="In Progress" ${o.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
+              <option value="Canceled" ${o.status === 'Canceled' ? 'selected' : ''}>Canceled (Refund)</option>
+            </select>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" style="text-align:center; color:var(--muted);">No orders</td></tr>`;
+    }
+
+    function founderUpdateTargetMeta(pIdx) {
+      const db = getDB();
+      const prod = db.founderProducts[pIdx];
+      if (!prod) return;
+      prod.hint = document.getElementById(`fndEditLabel-${pIdx}`).value.trim() || "Account Email / Game ID / Link";
+      prod.placeholder = document.getElementById(`fndEditPlaceholder-${pIdx}`).value.trim() || "သက်ဆိုင်ရာ အချက်အလက် ထည့်ပါ";
+      saveDB(db);
+      renderApp();
+      showToast("Target label & placeholder updated.");
+    }
+
+    function resetUserPassword(username, prefix) {
+      const input = document.getElementById(prefix + username);
+      const newPass = (input?.value || "").trim();
+      if (!newPass) {
+        showToast("Please enter a new password.");
+        return;
+      }
+      const db = getDB();
+      const actor = getActiveUser(db);
+      if (!actor) return;
+
+      const targetUser = db.users.find(u => u.role === "user" && u.username === username);
+      if (!targetUser) return;
+
+      if (actor.role === "admin") {
+        if (targetUser.uplineType !== "admin" || targetUser.uplineAdmin !== actor.username) {
+          showToast("မိမိ Admin လက်အောက်ရှိ User ၏ Password ကိုသာ ပြင်ဆင်နိုင်ပါသည်။");
+          return;
+        }
+      } else if (actor.role !== "founder") {
+        showToast("Permission denied.");
+        return;
+      }
+
+      targetUser.password = newPass;
+      saveDB(db);
+      renderApp();
+      showToast(`Password updated for user "${username}".`);
+    }
+
+    function updateAdminExpiry(idx) {
+      const db = getDB();
+      const admins = db.users.filter(u => u.role === "admin");
+      const targetAdm = admins[idx];
+      if (!targetAdm) return;
+
+      const newDate = document.getElementById(`editAdmExpiry-${idx}`).value;
+      targetAdm.expiryDate = newDate || "";
+      saveDB(db);
+      renderApp();
+      showToast(newDate ? `Admin expiry set to ${newDate}.` : "Admin expiry cleared (Unlimited).");
+    }
+
+    function clearAdminExpiry(idx) {
+      const db = getDB();
+      const admins = db.users.filter(u => u.role === "admin");
+      const targetAdm = admins[idx];
+      if (!targetAdm) return;
+
+      targetAdm.expiryDate = "";
+      saveDB(db);
+      renderApp();
+      showToast("Admin set to Unlimited.");
+    }
+
+    function founderSaveTelegramBot(e) {
+      e.preventDefault();
+      const db = getDB();
+      db.founderBot = {
+        token: document.getElementById("fndBotTokenInput").value.trim(),
+        chatId: document.getElementById("fndBotChatIdInput").value.trim()
+      };
+      saveDB(db);
+      showToast("Founder Telegram Bot settings saved.");
+    }
+
+    async function founderTestTelegramBot() {
+      const token = document.getElementById("fndBotTokenInput").value.trim();
+      const chatId = document.getElementById("fndBotChatIdInput").value.trim();
+      showToast("Sending test message to Telegram...");
+      const res = await sendTelegramMessage(token, chatId, "<b>🧪 FOUNDER BOT TEST</b>\nTelegram order bot connection is working!");
+      showToast(res.ok ? "Test message sent successfully!" : "Test failed: " + res.error);
+    }
+
+    function saveFounderHeaderBrand(e) {
+      e.preventDefault();
+      const db = getDB();
+      const newName = document.getElementById("fndHeaderNameInput").value.trim() || "NEXUS HUB";
+      readImageInput("fndHeaderLogoUrl", "fndHeaderLogoFile", db.founderBrand?.logo || "", (logoResult) => {
+        db.founderBrand = {
+          name: newName,
+          logo: logoResult
+        };
+        saveDB(db);
+        renderApp();
+        showToast("Top-left Header Logo & Name updated.");
+      });
+    }
+
+    function createAdminAccount(e) {
+      e.preventDefault();
+      const displayName = document.getElementById("newAdminName").value.trim();
+      const u = document.getElementById("newAdminUser").value.trim();
+      const p = document.getElementById("newAdminPass").value.trim();
+      const expiryDate = document.getElementById("newAdminExpiryDate").value || "";
+      const db = getDB();
+
+      if (db.users.some(x => x.role === "admin" && x.username === u)) {
+        showToast("Admin username already exists.");
+        return;
+      }
+
+      readImageInput("newAdminLogoUrl", "newAdminLogoFile", "", (logoData) => {
+        db.users.push({
+          username: u,
+          password: p,
+          role: "admin",
+          displayName: displayName || u,
+          logo: logoData,
+          balance: 0,
+          active: true,
+          expiryDate,
+          uplineType: "founder",
+          uplineAdmin: null,
+          addFundsText: db.descriptions.addFunds,
+          addFundsTg: db.descriptions.addFundsTg || "@draxfury",
+          botToken: "",
+          botChatId: ""
+        });
+        if (!db.adminProducts[u]) db.adminProducts[u] = [];
+
+        saveDB(db);
+        e.target.reset();
+        renderApp();
+        showToast(`Admin "${displayName || u}" created.`);
+      });
+    }
+
+    function updateAdminProfile(idx) {
+      const db = getDB();
+      const admins = db.users.filter(u => u.role === "admin");
+      const targetAdm = admins[idx];
+      if (!targetAdm) return;
+
+      const newName = document.getElementById(`editAdmName-${idx}`).value.trim();
+      const newLogo = document.getElementById(`editAdmLogo-${idx}`).value.trim();
+
+      if (newName) targetAdm.displayName = newName;
+      if (newLogo) targetAdm.logo = newLogo;
+
+      saveDB(db);
+      renderApp();
+      showToast("Admin Name & Logo updated.");
+    }
+
+    function updateUsdRate(e) {
+      e.preventDefault();
+      const newRate = Number(document.getElementById("founderUsdRateInput").value);
+      if (!newRate || newRate <= 0) return;
+
+      const db = getDB();
+      db.usdRate = newRate;
+      db.founderProducts = db.founderProducts.map(p => ({
+        ...p,
+        subPackages: (p.subPackages || []).map(sp => ({
+          ...sp,
+          priceMmk: Math.round((Number(sp.priceUsd) || 0) * newRate)
+        }))
+      }));
+
+      saveDB(db);
+      renderApp();
+      showToast(`1$ = ${newRate.toLocaleString()} MMK updated.`);
+    }
+
+    function founderAddProduct(e) {
+      e.preventDefault();
+      const db = getDB();
+      const cat = document.getElementById("fndProdCat").value;
+      const name = document.getElementById("fndProdName").value.trim();
+      const subName = document.getElementById("fndSubName").value.trim();
+      const subUsd = Number(document.getElementById("fndSubUsd").value);
+      const hint = document.getElementById("fndProdHint").value.trim() || "Account Email / Game ID / Link";
+      const placeholder = document.getElementById("fndProdPlaceholder").value.trim() || "သက်ဆိုင်ရာ အချက်အလက် ထည့်ပါ";
+
+      readImageInput("fndProdImgUrl", "fndProdImgFile", FALLBACK_IMG, (pkgImg) => {
+        readImageInput("fndSubImgUrl", "fndSubImgFile", pkgImg, (subImg) => {
+          db.founderProducts.push({
+            id: Math.floor(1000 + Math.random() * 999),
+            category: cat,
+            name,
+            image: pkgImg,
+            hint,
+            placeholder,
+            subPackages: [{
+              id: Date.now(),
+              name: subName,
+              priceUsd: subUsd,
+              priceMmk: Math.round(subUsd * db.usdRate),
+              image: subImg
+            }]
+          });
+          saveDB(db);
+          e.target.reset();
+          renderApp();
+          showToast("Founder package & sub-package added.");
+        });
+      });
+    }
+
+    function founderUpdateSub(pIdx, sIdx) {
+      const db = getDB();
+      const prod = db.founderProducts[pIdx];
+      const newUsd = Number(document.getElementById(`fndSubUsd-${pIdx}-${sIdx}`).value);
+      const newImg = document.getElementById(`fndSubImg-${pIdx}-${sIdx}`).value.trim();
+      if (!prod || !prod.subPackages[sIdx]) return;
+
+      if (newUsd >= 0) {
+        prod.subPackages[sIdx].priceUsd = newUsd;
+        prod.subPackages[sIdx].priceMmk = Math.round(newUsd * db.usdRate);
+      }
+      if (newImg) prod.subPackages[sIdx].image = newImg;
+
+      saveDB(db);
+      renderApp();
+      showToast("Sub-package updated.");
+    }
+
+    function founderAddSub(pIdx) {
+      const db = getDB();
+      const prod = db.founderProducts[pIdx];
+      const name = document.getElementById(`fndNewSubName-${pIdx}`).value.trim();
+      const usd = Number(document.getElementById(`fndNewSubUsd-${pIdx}`).value);
+      const imgUrl = document.getElementById(`fndNewSubImg-${pIdx}`).value.trim();
+      if (!prod || !name || usd <= 0) {
+        showToast("Enter sub-package name and USD price.");
+        return;
+      }
+      prod.subPackages.push({
+        id: Date.now() + Math.floor(Math.random() * 100),
+        name,
+        priceUsd: usd,
+        priceMmk: Math.round(usd * db.usdRate),
+        image: imgUrl || prod.image || FALLBACK_IMG
+      });
+      saveDB(db);
+      renderApp();
+      showToast("Sub-package added.");
+    }
+
+    function founderDeleteSub(pIdx, sIdx) {
+      const db = getDB();
+      const prod = db.founderProducts[pIdx];
+      if (!prod) return;
+      prod.subPackages.splice(sIdx, 1);
+      saveDB(db);
+      renderApp();
+      showToast("Sub-package deleted.");
+    }
+
+    function founderUpdateImage(pIdx) {
+      const db = getDB();
+      const prod = db.founderProducts[pIdx];
+      const url = document.getElementById(`fndEditImg-${pIdx}`).value.trim();
+      if (!prod || !url) return;
+      prod.image = url;
+      saveDB(db);
+      renderApp();
+      showToast("Package image updated.");
+    }
+
+    function founderDeleteProduct(pIdx) {
+      if (!confirm("Delete this Founder package?")) return;
+      const db = getDB();
+      db.founderProducts.splice(pIdx, 1);
+      saveDB(db);
+      renderApp();
+      showToast("Founder package deleted.");
+    }
+
+    function toggleAdmin(username) {
+      const db = getDB();
+      const adm = db.users.find(u => u.role === "admin" && u.username === username);
+      if (adm) adm.active = !adm.active;
+      saveDB(db);
+      renderApp();
+    }
+
+    function deleteAdmin(username) {
+      if (!confirm(`Delete admin "${username}"?`)) return;
+      const db = getDB();
+      db.users = db.users.filter(u => !(u.role === "admin" && u.username === username));
+      saveDB(db);
+      renderApp();
+    }
+
+    function saveDescriptions(e) {
+      e.preventDefault();
+      const db = getDB();
+      db.descriptions.addFunds = document.getElementById("descAddFundsInput").value.trim();
+      db.descriptions.addFundsTg = document.getElementById("tgAddFundsInput").value.trim() || "@draxfury";
+      db.descriptions.applyAdmin = document.getElementById("descApplyAdminInput").value.trim();
+      db.descriptions.applyAdminTg = document.getElementById("tgApplyAdminInput").value.trim() || "@draxfury";
+      saveDB(db);
+      renderApp();
+      showToast("Founder Add Funds & Admin လျှောက်ရန် settings saved.");
+    }
+
+    
+  function ensureActionFeedbackBox() {
+    let fb = document.getElementById("liveActionFeedbackBox");
+    if (!fb) {
+      fb = document.createElement("div");
+      fb.id = "liveActionFeedbackBox";
+      fb.style.cssText = "position:sticky; top:10px; z-index:999; margin:10px 0; padding:10px 14px; border-radius:10px; background:rgba(30,41,59,0.96); border:1px solid rgba(96,165,250,0.45); color:#e2e8f0; font-size:0.88rem; display:none; box-shadow:0 6px 20px rgba(0,0,0,0.35);";
+      document.body.prepend(fb);
+    }
+    return fb;
+  }
+
+  function showActionFeedback(msg) {
+    const fb = ensureActionFeedbackBox();
+    fb.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><span>⚡ <strong>လုပ်ဆောင်ချက် အခြေအနေ:</strong> ${msg}</span><button type="button" onclick="this.parentElement.parentElement.style.display='none'" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1rem;">✕</button></div>`;
+    fb.style.display = "block";
+    if (typeof showToast === "function") showToast(msg);
+  }
+
+  
+
+  function adjustBalanceByUsername(username, multiplier, prefix) {
+    const input = document.getElementById(prefix + username);
+    const val = Number(input ? input.value : 0);
+    if (!val || val <= 0) {
+      const msg = "ကျေးဇူးပြု၍ မှန်ကန်သော MMK ပမာဏ ထည့်ပါ။";
+      if (typeof showActionFeedback === "function") showActionFeedback(msg);
+      else if (typeof showToast === "function") showToast(msg);
+      return;
+    }
+    const db = getDB();
+    const user = (db.users || []).find(u => u.role === "user" && u.username === username);
+    if (!user) {
+      const msg = `User "${username}" ကို မတွေ့ပါ။`;
+      if (typeof showActionFeedback === "function") showActionFeedback(msg);
+      return;
+    }
+    const prevBal = Number(user.balance || 0);
+    const delta = val * multiplier;
+    const nextBal = Math.max(0, prevBal + delta);
+    user.balance = nextBal;
+    if (currentSession && currentSession.username === user.username) {
+      currentSession.balance = nextBal;
+    }
+    if (input) input.value = "";
+    const exactMsg = multiplier > 0
+      ? `User "${username}" အတွက် +${val.toLocaleString()} MMK ထည့်လိုက်ပါပြီ။ လက်ကျန် Balance: ${nextBal.toLocaleString()} MMK`
+      : `User "${username}" ထံမှ -${val.toLocaleString()} MMK နှုတ်လိုက်ပါပြီ။ လက်ကျန် Balance: ${nextBal.toLocaleString()} MMK`;
+    saveDB(db);
+    if (typeof showActionFeedback === "function") showActionFeedback(exactMsg);
+    else if (typeof showToast === "function") showToast(exactMsg);
+  }
+
+    
+  function refundOrderAmountIfNeeded(db, ord, reasonLabel) {
+    if (!ord || ord._refunded) return false;
+    const refundAmt = Number(ord.priceMmk || 0);
+    if (refundAmt <= 0) return false;
+    const targetUser = (db.users || []).find(u => u.role === "user" && u.username === ord.username);
+    if (!targetUser) return false;
+    targetUser.balance = Number(targetUser.balance || 0) + refundAmt;
+    ord._refunded = true;
+    if (typeof showActionFeedback === "function") {
+      showActionFeedback(`Order #${ord.id} ကို ${reasonLabel} လုပ်လိုက်သဖြင့် User "${targetUser.username}" ထံ ${refundAmt.toLocaleString()} MMK ပြန်ထည့်ပြီးပါပြီ။ လက်ကျန် Balance: ${Number(targetUser.balance).toLocaleString()} MMK`);
+    }
+    return true;
+  }
+
+  function refundOrderAmountIfNeeded(db, ord, reasonLabel) {
+    if (!ord || ord._refunded) return false;
+    const refundAmt = Number(ord.priceMmk || 0);
+    if (refundAmt <= 0) return false;
+    const targetUser = (db.users || []).find(u => u.role === "user" && u.username === ord.username);
+    if (!targetUser) return false;
+    targetUser.balance = Number(targetUser.balance || 0) + refundAmt;
+    ord._refunded = true;
+    if (typeof showActionFeedback === "function") {
+      showActionFeedback(`Order #${ord.id} ကို ${reasonLabel} လုပ်လိုက်သဖြင့် User "${targetUser.username}" ထံ ${refundAmt.toLocaleString()} MMK ပြန်ထည့်ပြီးပါပြီ။ လက်ကျန် Balance: ${Number(targetUser.balance).toLocaleString()} MMK`);
+    }
+    return true;
+  }
+
+  function updateOrderStatus(ordId, newStatus) {
+    const db = getDB();
+    const ord = (db.orders || []).find(o => String(o.id) === String(ordId));
+    if (!ord) return;
+    const prevStatus = ord.status;
+    ord.status = newStatus;
+    if (newStatus === "Rejected" && prevStatus !== "Rejected") {
+      refundOrderAmountIfNeeded(db, ord, "Reject");
+      showToast(`Order #${ordId} rejected & refunded.`);
+    } else {
+      showToast(`Order #${ordId} -> ${newStatus}`);
+      if (typeof showActionFeedback === "function") {
+        showActionFeedback(`Order #${ordId} status ကို "${newStatus}" သို့ ပြောင်းလဲပြီးပါပြီ။`);
+      }
+    }
+    saveDB(db);
+    renderApp();
+  }
+
+  renderApp();
+  </script>
+</body>
+</html>
