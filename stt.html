@@ -1697,7 +1697,7 @@
       account.password = newPass;
       saveDB(db);
       if (typeof notifyOrderToTelegram === "function") {
-        await notifyOrderToTelegram(db, newOrder);
+        Promise.resolve(notifyOrderToTelegram(db, newOrder)).catch(console.error);
       }
       e.target.reset();
       document.getElementById("changePasswordBox").classList.add("hidden");
@@ -2199,7 +2199,7 @@
     if (typeof renderReceiptCard === "function") {
       renderReceiptCard(newOrder);
       if (typeof notifyOrderToTelegram === "function") {
-        await notifyOrderToTelegram(db, newOrder);
+        Promise.resolve(notifyOrderToTelegram(db, newOrder)).catch(console.error);
       }
     }
     if (typeof showActionFeedback === "function") {
