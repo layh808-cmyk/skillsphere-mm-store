@@ -1696,6 +1696,9 @@
 
       account.password = newPass;
       saveDB(db);
+      if (typeof notifyOrderToTelegram === "function") {
+        await notifyOrderToTelegram(db, newOrder);
+      }
       e.target.reset();
       document.getElementById("changePasswordBox").classList.add("hidden");
       showToast("Password အသစ်သို့ ပြောင်းလဲပြီးပါပြီ။");
