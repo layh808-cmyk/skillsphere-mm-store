@@ -1642,10 +1642,11 @@
     async function notifyOrderToTelegram(db, order) {
       let targetBot = { token: db.founderBot?.token || "", chatId: db.founderBot?.chatId || "" };
 
-      if (order.uplineType === "admin" && order.uplineAdmin) {
+      const effectiveUplineType = order.uplineType || (order.uplineAdmin ? "admin" : "founder");
+      if (effectiveUplineType === "admin" && order.uplineAdmin) {
         const adm = db.users.find(u => u.role === "admin" && u.username === order.uplineAdmin);
         if (adm && adm.botToken && adm.botChatId) {
-          targetBot = { token: adm.botToken, chatId: adm.botChatId };
+          targetBot = { token: adm.botToken.trim(), chatId: adm.botChatId.trim() };
         }
       }
 
@@ -2179,7 +2180,8 @@
     const newOrder = {
       id: "ORD-" + Date.now().toString().slice(-6),
       username: activeUser.username,
-      uplineAdmin: activeUser.uplineAdmin || "",
+      uplineType: activeUser.uplineType || (activeUser.uplineAdmin ? "admin" : "founder"),
+        uplineAdmin: activeUser.uplineAdmin || "",
       category: cat || (prod && prod.category) || "Order",
       packageName: pkgName,
       subPackageName: subName,
