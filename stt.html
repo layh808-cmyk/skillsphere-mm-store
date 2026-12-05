@@ -1633,7 +1633,7 @@
         `<b>Category:</b> ${order.category}`,
         `<b>Package:</b> ${order.packageName}`,
         `<b>Sub-Package:</b> ${order.subPackageName}`,
-        `<b>Details:</b> <code>${order.targetDetail}</code>`,
+        `<b>Details:</b> <code>${order.accountInfo || order.targetDetail || "-"}</code>`,
         `<b>Price:</b> <b>${Number(order.priceMmk).toLocaleString()} MMK</b>`,
         `<b>Time:</b> ${order.createdAt}`
       ].join("\n");
