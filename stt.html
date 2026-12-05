@@ -2734,7 +2734,7 @@
           <td>${o.username}</td>
           <td>${o.uplineType === "admin" ? `Admin (${o.uplineAdmin})` : "Founder"}</td>
           <td><strong>${o.packageName}</strong><br><span style="color:#67e8f9; font-size:0.8rem;">${o.subPackageName}</span></td>
-          <td>${o.targetDetail || o.details || o.detail || o.target || '-'}</td>
+          <td>${o.accountInfo || o.targetDetail || o.details || o.detail || o.target || '-'}</td>
           <td>${o.priceMmk.toLocaleString()} MMK</td>
           <td><span class="status st-${o.status.toLowerCase().replace(/\s+/g, '')}">${o.status}</span></td>
           <td>
