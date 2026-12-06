@@ -1479,7 +1479,18 @@
 
     let liveDB = JSON.parse(JSON.stringify(defaultDB));
     let dbReady = false;
-    let setCurrentSession(null);
+    let currentSession = null;
+      try {
+        const savedSess = localStorage.getItem("stt_current_session");
+        if (savedSess) currentSession = JSON.parse(savedSess);
+      } catch (e) {}
+      function setCurrentSession(sess) {
+        currentSession = sess || null;
+        try {
+          if (currentSession) localStorage.setItem("stt_current_session", JSON.stringify(currentSession));
+          else localStorage.removeItem("stt_current_session");
+        } catch (e) {}
+      }
       try {
         const savedSess = localStorage.getItem("stt_current_session");
         if (savedSess) currentSession = JSON.parse(savedSess);
