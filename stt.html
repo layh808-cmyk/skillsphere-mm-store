@@ -956,7 +956,13 @@
                 <th>Actions</th>
               </tr>
             </thead>
-            <tbody id="adminProductsTable"></tbody>
+            <div id="adminCatFilterBar" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+  <button type="button" class="btn-primary btn-sm" data-adm-cat="ALL" onclick="setAdminProdCatFilter('ALL', this)">All</button>
+  <button type="button" class="btn-secondary btn-sm" data-adm-cat="Gaming Top-up" onclick="setAdminProdCatFilter('Gaming Top-up', this)">Gaming Top-up</button>
+  <button type="button" class="btn-secondary btn-sm" data-adm-cat="Premium App" onclick="setAdminProdCatFilter('Premium App', this)">Premium App</button>
+  <button type="button" class="btn-secondary btn-sm" data-adm-cat="Boosting Service" onclick="setAdminProdCatFilter('Boosting Service', this)">Boosting Service</button>
+</div>
+<tbody id="adminProductsTable"></tbody>
           </table>
         </div>
       </div>
@@ -1234,7 +1240,13 @@
                 <th>Actions</th>
               </tr>
             </thead>
-            <tbody id="founderProductsTable"></tbody>
+            <div id="founderCatFilterBar" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+  <button type="button" class="btn-primary btn-sm" data-fnd-cat="ALL" onclick="setFounderProdCatFilter('ALL', this)">All</button>
+  <button type="button" class="btn-secondary btn-sm" data-fnd-cat="Gaming Top-up" onclick="setFounderProdCatFilter('Gaming Top-up', this)">Gaming Top-up</button>
+  <button type="button" class="btn-secondary btn-sm" data-fnd-cat="Premium App" onclick="setFounderProdCatFilter('Premium App', this)">Premium App</button>
+  <button type="button" class="btn-secondary btn-sm" data-fnd-cat="Boosting Service" onclick="setFounderProdCatFilter('Boosting Service', this)">Boosting Service</button>
+</div>
+<tbody id="founderProductsTable"></tbody>
           </table>
         </div>
       </div>
@@ -1508,7 +1520,24 @@
       return liveDB;
     }
 
-    function saveDB(db) {
+    let adminProdCatFilter = "ALL";
+let founderProdCatFilter = "ALL";
+function setAdminProdCatFilter(cat, btn) {
+  adminProdCatFilter = cat || "ALL";
+  document.querySelectorAll("#adminCatFilterBar button").forEach(b => {
+    b.className = (b.dataset.admCat === adminProdCatFilter) ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+  });
+  if (typeof renderApp === "function") renderApp();
+}
+function setFounderProdCatFilter(cat, btn) {
+  founderProdCatFilter = cat || "ALL";
+  document.querySelectorAll("#founderCatFilterBar button").forEach(b => {
+    b.className = (b.dataset.fndCat === founderProdCatFilter) ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+  });
+  if (typeof renderApp === "function") renderApp();
+}
+
+function saveDB(db) {
     const normalized = (typeof normalizeDB === "function") ? normalizeDB(db) : db;
     liveDB = normalized;
     window.__suppressNextFirebaseSnap = Date.now() + 1500;
@@ -2370,7 +2399,7 @@
       document.getElementById("adminUserCount").textContent = myUsers.length;
       document.getElementById("adminOrderCount").textContent = myOrders.length;
 
-      document.getElementById("adminProductsTable").innerHTML = myProds.map((p, pIdx) => {
+      document.getElementById("adminProductsTable").innerHTML = myProds.map((p, pIdx) => ({ p, pIdx })).filter(({ p }) => adminProdCatFilter === "ALL" || (p.category || "Gaming Top-up") === adminProdCatFilter).map(({ p, pIdx }) => {
         const subsHtml = (p.subPackages || []).map((sp, sIdx) => `
           <div class="subpkg-row">
             <img src="${sp.image || p.image || FALLBACK_IMG}" class="sub-thumb" onerror="this.src='${FALLBACK_IMG}'" />
@@ -2681,7 +2710,7 @@
         `;
       }).join("") || `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No admins</td></tr>`;
 
-      document.getElementById("founderProductsTable").innerHTML = db.founderProducts.map((p, pIdx) => {
+      document.getElementById("founderProductsTable").innerHTML = db.founderProducts.map((p, pIdx) => ({ p, pIdx })).filter(({ p }) => founderProdCatFilter === "ALL" || (p.category || "Gaming Top-up") === founderProdCatFilter).map(({ p, pIdx }) => {
         const subsHtml = (p.subPackages || []).map((sp, sIdx) => `
           <div class="subpkg-row">
             <img src="${sp.image || p.image || FALLBACK_IMG}" class="sub-thumb" onerror="this.src='${FALLBACK_IMG}'" />
