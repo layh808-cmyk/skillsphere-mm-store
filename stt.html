@@ -1479,7 +1479,18 @@
 
     let liveDB = JSON.parse(JSON.stringify(defaultDB));
     let dbReady = false;
-    let currentSession = null;
+    let setCurrentSession(null);
+      try {
+        const savedSess = localStorage.getItem("stt_current_session");
+        if (savedSess) currentSession = JSON.parse(savedSess);
+      } catch (e) {}
+      function setCurrentSession(sess) {
+        currentSession = sess || null;
+        try {
+          if (currentSession) localStorage.setItem("stt_current_session", JSON.stringify(currentSession));
+          else localStorage.removeItem("stt_current_session");
+        } catch (e) {}
+      }
     let lastReceiptOrder = null;
 
     function getDB() {
@@ -1770,7 +1781,7 @@
         return;
       }
 
-      currentSession = { username: user.username, role: user.role };
+      setCurrentSession({ username: user.username, role: user.role });
       lastReceiptOrder = null;
       renderApp();
       showToast(`Logged in as ${user.displayName || user.username}.`);
@@ -1832,7 +1843,7 @@
     }
 
     function logout() {
-      currentSession = null;
+      setCurrentSession(null);
       lastReceiptOrder = null;
       document.getElementById("loginForm").reset();
       document.getElementById("registerForm").reset();
