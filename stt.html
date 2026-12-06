@@ -2548,11 +2548,14 @@ function saveDB(db) {
             image: pkgImg,
             hint,
             placeholder,
-            subPackages: [{ id: Date.now(), name: subName,
-            duration: (document.getElementById("fndSubDuration")?.value || "").trim(),
-            description: (document.getElementById("fndSubDesc")?.value || "").trim(),
+            subPackages: [{
+            id: Date.now(),
+            name: subName,
             duration: (document.getElementById("admSubDuration")?.value || "").trim(),
-            description: (document.getElementById("admSubDesc")?.value || "").trim(), priceMmk: subPrice, image: subImg }]
+            description: (document.getElementById("admSubDesc")?.value || "").trim(),
+            priceMmk: subPrice,
+            image: subImg
+          }]
           });
           saveDB(db);
           e.target.reset();
